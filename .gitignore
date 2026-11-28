@@ -23,6 +23,7 @@ yarn-error.log*
 .pnpm-debug.log*
 dist/
 build/
+_site/
 .next/
 .turbo/
 

@@ -1,0 +1,45 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const test = require('node:test');
+
+const root = path.resolve(__dirname, '..');
+const site = path.join(root, '_site');
+
+test('Pages build serves DUET at the root and keeps Break under its own path', () => {
+    const result = spawnSync('python3', ['scripts/build-pages.py'], {
+        cwd: root,
+        encoding: 'utf8',
+    });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+
+    const game = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+    const breakHome = fs.readFileSync(path.join(site, 'break', 'index.html'), 'utf8');
+    const breakReview = fs.readFileSync(path.join(site, 'break', 'duet', 'review.html'), 'utf8');
+    const projectHistory = fs.readFileSync(path.join(site, 'break', 'duet', 'project-info.html'), 'utf8');
+    const gameSitemap = fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8');
+    const breakSitemap = fs.readFileSync(path.join(site, 'break', 'sitemap.xml'), 'utf8');
+
+    assert.match(game, /<link rel="canonical" href="https:\/\/duet\.loptrlab\.com\/">/);
+    assert.match(game, /Play locally · two players/);
+    assert.match(game, /Play remotely · create or join a room/);
+    assert.match(game, /DUET_MULTIPLAYER_ORIGIN = 'https:\/\/duet-multiplayer-production\.up\.railway\.app'/);
+    assert.doesNotMatch(game, /id="project-info"/);
+    assert.match(game, /href="https:\/\/duet\.loptrlab\.com\/break\/duet\/review\.html"/);
+    assert.doesNotMatch(game, /Break This Build 2027/);
+    assert.doesNotMatch(game, /THE GAME IS DOWN\. THE WORK CONTINUES\./);
+    assert.match(projectHistory, /THE GAME IS DOWN\. THE WORK CONTINUES\./);
+    assert.match(projectHistory, /href="\/break\/duet\/review\.html"/);
+    assert.match(breakHome, /<h1 id="page-title">Break This Build 2027<\/h1>/);
+    assert.match(breakHome, /href="\.\/duet\/play\/"/);
+    assert.match(breakHome, /href="\.\/duet\/project-info\.html"/);
+    assert.match(breakReview, /href="play\/"/);
+    assert.match(gameSitemap, /<loc>https:\/\/duet\.loptrlab\.com\/<\/loc>/);
+    assert.match(breakSitemap, /https:\/\/duet\.loptrlab\.com\/break\//);
+    assert.doesNotMatch(breakHome, /https:\/\/break\.loptrlab\.com/);
+    assert.ok(fs.existsSync(path.join(site, 'client', 'DuetClient.js')));
+    assert.ok(fs.existsSync(path.join(site, 'break', 'duet', 'play', 'index.html')));
+});
