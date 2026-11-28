@@ -1,10 +1,13 @@
-name: Deploy DUET review page
+name: Deploy DUET and Break Pages
 
 on:
   push:
     branches:
       - main
     paths:
+      - "public/**"
+      - "duet-review.html"
+      - "review-site/**"
       - "site/**"
       - "public/weaver/**"
       - "public/weaver-invitation.js"
@@ -12,8 +15,8 @@ on:
       - "scripts/build-weaver-site.py"
       - "scripts/build-browser-recovery.py"
       - "test/browserRecovery.test.js"
-      - "duet-review.html"
-      - "review-site/**"
+      - "scripts/build-pages.py"
+      - "test/pagesBuild.test.js"
       - ".github/workflows/deploy-pages.yml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -42,13 +45,8 @@ jobs:
           python3 scripts/build-browser-recovery.py
           python3 scripts/build-weaver-site.py
           node --test test/browserRecovery.test.js
-
-      - name: Prepare distinct project surfaces
-        run: |
-          mkdir -p _site/duet
-          cp duet-review.html _site/index.html
-          cp review-site/* _site/
-          cp -r site/. _site/duet/
+          python3 scripts/build-pages.py
+          node --test test/pagesBuild.test.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

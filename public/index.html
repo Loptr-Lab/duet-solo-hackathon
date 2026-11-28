@@ -22,13 +22,13 @@
 </head>
 <body>
 <a class="skip-link" href="#front-page">Skip to DUET</a>
-<header class="site-header">
+<header class="site-header" id="home">
   <nav class="site-nav" aria-label="DUET navigation">
     <a class="site-brand" href="#home" aria-label="DUET home" aria-current="page">DUET</a>
-    <a href="https://break.loptrlab.com/">Test a build</a>
-    <a href="#community-power">Get involved</a>
+    <a href="https://duet.loptrlab.com/break/">Test a build</a>
+    <a href="https://duet.loptrlab.com/break/">Development &amp; testing</a>
     <a href="https://pixie-project-companion.ibloud-ivxx.chatgpt.site/">Contribute with PIXIE</a>
-    <details class="nav-more"><summary>Project details</summary><div><a href="/signin.html">AT Proto sign-in</a><a href="#atmosphere-and-community">Music &amp; community</a><a href="#choose-your-build">Related projects</a><a href="#xbox-submission">Development plan</a><a href="#community-power">Contribution details</a></div></details>
+    <a href="https://duet.loptrlab.com/break/duet/review.html">Experiment review</a>
   </nav>
 </header>
 
@@ -44,13 +44,15 @@
         </svg>
         <p class="signal" aria-hidden="true">signal: open &middot; terrain: veiled</p>
         <h2>Enter the Obsidian Realm.</h2>
-        <p class="body">DUET is an accessibility-first chess variant exploring Death, Rebirth, and veiling rules. The live game is currently unavailable while we investigate the outage and rebuild a reliable version. We are keeping this splash page as the public project home and will post verified progress here.</p>
-        <div class="current-state-banner" role="status" aria-live="polite">
-          <strong>GAME STATUS · TEMPORARILY UNAVAILABLE</strong>
-          <p>We have not verified the currently serving revision or completed a recovery deployment. Please do not rely on remote matches, saved games, sign-in, or production help being available right now.</p>
+        <p class="body">DUET is an accessibility-first chess variant exploring Death, Rebirth, and veiling rules. Start a local game here, or open the existing Railway room service to play remotely with another person.</p>
+        <div class="current-state-banner" role="status">
+          <strong>CHOOSE HOW TO PLAY</strong>
+          <p>Local play runs in this browser. Remote rooms use the existing multiplayer demo and may close after inactivity or a server restart. AT Protocol sign-in and game-record saving are not available on this static Pages deployment; guest play does not require an account. <a href="/signin.html">Check AT Protocol sign-in status</a>.</p>
         </div>
-        <a class="btn-primary" href="#current-state">Current state &amp; next steps</a>
-        <a class="btn-primary splash-involved" href="#community-power">Get involved</a>
+        <button type="button" class="btn-primary" onclick="enterRealm('local')">Play locally · two players</button>
+        <button type="button" class="btn-primary" onclick="RemoteMode.enterLobby()">Play remotely · create or join a room</button>
+        <a class="btn-primary" href="https://duet.loptrlab.com/break/duet/review.html">Current status &amp; next steps</a>
+        <a class="btn-primary splash-involved" href="https://duet.loptrlab.com/break/">Get involved</a>
 
     </section>
 
@@ -438,7 +440,7 @@
   <p>Open contributions are voluntary and unpaid unless covered by a separate signed agreement. Agree on scope, time, public visibility, credit preferences, and an exit path before starting. Participation does not promise employment, ownership, revenue share, academic credit, or future pay. No one needs to provide passwords, app passwords, or administrator access to help.</p>
 </section>
 <section class="release-section current-state-section" id="current-state" aria-labelledby="current-state-title">
-  <p class="release-note">30 October: a separate multiplayer demo is prepared in <a href="https://github.com/Loptr-Lab/duet-solo-hackathon/pull/106">PR #106</a>. <a href="https://duet-multiplayer-production.up.railway.app">The Railway multiplayer demo is live</a>; public automated checks passed. Physical-device acceptance and billing impact remain unverified. No Handshake entry has been submitted. <a href="https://break.loptrlab.com/duet/review.html#multiplayer-preparation">Current preparation status</a>.</p>
+  <p class="release-note">30 October: a separate multiplayer demo is prepared in <a href="https://github.com/Loptr-Lab/duet-solo-hackathon/pull/106">PR #106</a>. <a href="https://duet-multiplayer-production.up.railway.app">The Railway multiplayer demo is live</a>; public automated checks passed. Physical-device acceptance and billing impact remain unverified. No Handshake entry has been submitted. <a href="https://duet.loptrlab.com/break/duet/review.html#multiplayer-preparation">Current preparation status</a>.</p>
   <div class="release-kicker">Project status · Updated October 20, 2026</div>
   <div class="release-head">
     <div>
@@ -2020,11 +2022,27 @@ async function sendAgentMessage() {
 
     SpeechInput.init();
 </script>
-<script src="/socket.io/socket.io.js"></script>
 <script src="/client/ITransport.js"></script>
 <script src="/client/SocketTransport.js"></script>
 <script src="/client/DuetClient.js"></script>
 <script>
+    const DUET_MULTIPLAYER_ORIGIN = 'https://duet-multiplayer-production.up.railway.app';
+    let socketIoLoader = null;
+    function loadSocketIoClient() {
+        if (typeof window.io === 'function') return Promise.resolve();
+        if (!socketIoLoader) {
+            socketIoLoader = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = DUET_MULTIPLAYER_ORIGIN + '/socket.io/socket.io.js';
+                script.async = true;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error('Could not load the remote-play client.'));
+                document.head.appendChild(script);
+            });
+        }
+        return socketIoLoader;
+    }
+
     const RemoteState = {
         socket: null,
         transport: null,
@@ -2048,15 +2066,23 @@ async function sendAgentMessage() {
             document.getElementById('remote-game-screen').hidden = true;
             document.getElementById('realm-intro').hidden = true;
             document.getElementById('remote-lobby').hidden = false;
-            if (!RemoteState.socket) {
-                RemoteState.socket = io({ autoConnect: false });
-                RemoteState.transport = new window.DuetSocketTransport(RemoteState.socket);
-                RemoteState.client = new DuetClient({ transport: RemoteState.transport });
-                RemoteMode._wireClientEvents();
-            }
-            if (!RemoteState.transport.isConnected()) RemoteState.transport.connect();
-            RemoteMode._attemptAutoRejoin();
+            document.getElementById('remote-lobby-status').innerText = 'Loading remote play…';
             document.getElementById('remote-join-code').focus();
+            loadSocketIoClient().then(() => {
+                if (!RemoteState.socket) {
+                    RemoteState.socket = io(DUET_MULTIPLAYER_ORIGIN, {
+                        autoConnect: false,
+                        transports: ['websocket'],
+                    });
+                    RemoteState.transport = new window.DuetSocketTransport(RemoteState.socket);
+                    RemoteState.client = new DuetClient({ transport: RemoteState.transport });
+                    RemoteMode._wireClientEvents();
+                }
+                if (!RemoteState.transport.isConnected()) RemoteState.transport.connect();
+                RemoteMode._attemptAutoRejoin();
+            }).catch(() => {
+                document.getElementById('remote-lobby-status').innerText = 'Remote play could not load. Local play remains available; try again later.';
+            });
         },
 
         // If a match was in progress when the page closed or the server
@@ -2361,7 +2387,7 @@ const SiteNavigation = (() => {
         });
     }
     function showPlay(focus = true) {
-        project.hidden = true;
+        if (project) project.hidden = true;
         pages.forEach(id => document.getElementById(id).hidden = id !== playPage);
         mark(playPage === 'front-page' ? '#home' : '#play');
         if (focus) {
@@ -2375,8 +2401,8 @@ const SiteNavigation = (() => {
         const id = hash.slice(1);
         const target = document.getElementById(id);
         if (id === 'home' || id === 'front-page') {
-            if (project.hidden) playPage = pages.find(id => !document.getElementById(id).hidden && id !== 'front-page') || playPage;
-            project.hidden = true;
+            if (project?.hidden) playPage = pages.find(id => !document.getElementById(id).hidden && id !== 'front-page') || playPage;
+            if (project) project.hidden = true;
             pages.forEach(id => document.getElementById(id).hidden = id !== 'front-page');
             document.getElementById('remote-lobby').hidden = true;
             document.getElementById('realm-intro').hidden = false;
@@ -2386,7 +2412,7 @@ const SiteNavigation = (() => {
             return;
         }
         if (id === 'play' || pages.includes(id)) { showPlay(); return; }
-        if (!target || !project.contains(target)) return;
+        if (!target || !project || !project.contains(target)) return;
         if (project.hidden) playPage = pages.find(id => id !== 'front-page' && !document.getElementById(id).hidden) || playPage;
         pages.forEach(id => document.getElementById(id).hidden = true);
         project.hidden = false; mark(hash);
@@ -2405,7 +2431,7 @@ const SiteNavigation = (() => {
         showPlay(false);
     }
     function showLobby() {
-        project.hidden = true;
+        if (project) project.hidden = true;
         pages.forEach(id => document.getElementById(id).hidden = id !== 'front-page');
         mark('#home');
     }
