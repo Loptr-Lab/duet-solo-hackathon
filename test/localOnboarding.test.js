@@ -175,3 +175,16 @@ test('Fog playtester can save an optional strategy note and restart the same mod
   assert.equal(game.get('playtest-checkpoint').hidden, false, 'review export stays available after the restart');
   assert.equal(game.get('playtest-record-actions').hidden, false);
 });
+
+test('Fog playtest sharing formats player-reviewed notes without leaking withheld outcomes', () => {
+  const game = browserGame();
+  const withheld = game.run(`formatPlaytestFeedbackRecord({ mode:'Fog', attemptedMove:'e4d5', playerChoice:'resolve-current-fog-combat', strategyNote:'I expected a trade.', outcomeWithheld:true, result:null, restartedSameMode:false })`);
+  assert.match(withheld, /Mode: Fog/);
+  assert.match(withheld, /Move: e4d5/);
+  assert.match(withheld, /Strategy or surprise: I expected a trade\./);
+  assert.match(withheld, /Visible outcome: Omitted/);
+  assert.doesNotMatch(withheld, /hidden piece|opponent piece/i);
+
+  const visible = game.run(`formatPlaytestFeedbackRecord({ mode:'Fog', attemptedMove:'e4d5', playerChoice:'resolve-current-fog-combat', strategyNote:'', outcomeWithheld:false, result:'Visible damage result.' })`);
+  assert.match(visible, /Visible outcome: Visible damage result\./);
+});
