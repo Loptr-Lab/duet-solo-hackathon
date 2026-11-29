@@ -328,6 +328,11 @@
             <button type="button" id="playtest-save-restart">Save note and restart this mode</button>
         </div>
         <div id="playtest-record-actions" class="checkpoint-actions" hidden>
+            <label for="playtest-share-text">Review the note before sharing. Edit out personal details or anything hidden by Fog.</label>
+            <textarea id="playtest-share-text" rows="7" maxlength="1500" aria-describedby="playtest-share-help"></textarea>
+            <p id="playtest-share-help">Posting is optional. The DUET Playtest Feedback board is public; UserInput may ask you to sign in before posting.</p>
+            <button type="button" id="playtest-copy-share">Copy reviewed note for UserInput</button>
+            <a id="playtest-board-link" href="https://userinput.app/s/did:plc:wa3u3bat5knu2hguqmq7siq4/3n3hkoettbg2w?lang=en" target="_blank" rel="noopener noreferrer">Open DUET Playtest Feedback</a>
             <button type="button" id="playtest-export" disabled>Export review record</button>
             <button type="button" id="playtest-continue">Continue the new game</button>
         </div>
@@ -1810,7 +1815,43 @@
             ? 'Move submitted. Its result is omitted because the destination was not visible before the move. '
             : accepted ? 'Choice accepted. ' : 'Choice did not advance the turn. ';
         document.getElementById('playtest-checkpoint-status').textContent = outcomeMessage + 'Record ' + PlaytestCheckpoint.records.length + ' is saved in this browser; export it to share for repository review.';
+        document.getElementById('playtest-share-text').value = formatPlaytestFeedbackRecord(record);
         document.getElementById('playtest-export').disabled = false;
+    }
+
+    function formatPlaytestFeedbackRecord(record) {
+        const choices = {
+            'resolve-current-fog-combat': 'Resolve with current Fog combat rules',
+            'cancel-move': 'Cancel the move',
+            'save-note-restart': 'Save the note and restart the same mode',
+        };
+        const choice = choices[record.playerChoice]
+            || (/^[a-h][1-8][a-h][1-8]$/.test(record.playerChoice || '') ? `Try alternate move ${record.playerChoice}` : 'Other');
+        const lines = [
+            'DUET playtest feedback',
+            `Mode: ${record.mode}`,
+            'Checkpoint: Fog occupied-square combat',
+            `Move: ${record.attemptedMove}`,
+            `Player choice: ${choice}`,
+        ];
+        if (record.strategyNote) lines.push(`Strategy or surprise: ${record.strategyNote}`);
+        if (record.outcomeWithheld) lines.push('Visible outcome: Omitted because it was not known before the move.');
+        else if (record.result) lines.push(`Visible outcome: ${record.result}`);
+        if (record.restartedSameMode) lines.push('Restart: Same mode, normal starting position.');
+        return lines.join('\n');
+    }
+
+    async function copyPlaytestFeedback() {
+        const field = document.getElementById('playtest-share-text');
+        const status = document.getElementById('playtest-checkpoint-status');
+        try {
+            if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+            await navigator.clipboard.writeText(field.value);
+            status.textContent = 'Reviewed note copied. Open the board, sign in if requested, and paste it into a new post. Nothing was sent automatically.';
+        } catch (_) {
+            if (typeof field.select === 'function') field.select();
+            status.textContent = 'Automatic copy is unavailable. Review and copy the note above, then open the board. Nothing was sent automatically.';
+        }
     }
 
     function savePlaytestNoteAndRestart() {
@@ -1906,6 +1947,7 @@
     document.getElementById('playtest-dismiss').addEventListener('click', dismissPlaytestCheckpoint);
     document.getElementById('playtest-save-restart').addEventListener('click', savePlaytestNoteAndRestart);
     document.getElementById('playtest-export').addEventListener('click', exportPlaytestRecords);
+    document.getElementById('playtest-copy-share').addEventListener('click', copyPlaytestFeedback);
     document.getElementById('playtest-continue').addEventListener('click', continueAfterPlaytestRecord);
     document.getElementById('playtest-export').disabled = PlaytestCheckpoint.records.length === 0;
     document.getElementById('playtest-choice').addEventListener('keydown', event => {
