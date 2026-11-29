@@ -330,7 +330,7 @@
         <div id="playtest-record-actions" class="checkpoint-actions" hidden>
             <label for="playtest-share-text">Review the note before sharing. Edit out personal details or anything hidden by Fog.</label>
             <textarea id="playtest-share-text" rows="7" maxlength="1500" aria-describedby="playtest-share-help"></textarea>
-            <p id="playtest-share-help">Posting is optional. The DUET Playtest Feedback board is public; UserInput may ask you to sign in before posting.</p>
+            <p id="playtest-share-help">Posting is optional. The DUET Playtest Feedback board is public and requires a signed-in UserInput account to post. The game never sends your note. If you do not have an account, you can keep or export this note.</p>
             <button type="button" id="playtest-copy-share">Copy reviewed note for UserInput</button>
             <a id="playtest-board-link" href="https://userinput.app/s/did:plc:wa3u3bat5knu2hguqmq7siq4/3n3hkoettbg2w?lang=en" target="_blank" rel="noopener noreferrer">Open DUET Playtest Feedback</a>
             <button type="button" id="playtest-export" disabled>Export review record</button>
@@ -1768,6 +1768,7 @@
             color: GameState.turn,
             intent: { ...intent },
             targetSquare: validation.toStr,
+            historyLogLength: document.getElementById('history-log').children.length,
         };
         lockGameControls(true);
         const panel = document.getElementById('playtest-checkpoint');
@@ -1785,6 +1786,10 @@
 
     function recordPlaytestChoice(pending, choice, outcomeVisible, canceled = false, strategyNote = '', restarted = false) {
         const accepted = !canceled && (GameState.turn !== pending.color || GameState.gameOver);
+        const outcomeMessages = Array.from(document.getElementById('history-log').children)
+            .slice(Number.isInteger(pending.historyLogLength) ? pending.historyLogLength : 0)
+            .map(item => item.innerText.trim())
+            .filter(Boolean);
         const record = {
             checkpoint: 'fog-occupied-square-combat',
             mode: 'Fog',
@@ -1793,7 +1798,9 @@
             strategyNote: strategyNote.trim().slice(0, 240),
             restartedSameMode: restarted,
             accepted: outcomeVisible ? accepted : null,
-            result: outcomeVisible && !canceled ? document.getElementById('sr-status').innerText : null,
+            result: outcomeVisible && !canceled
+                ? outcomeMessages.join(' ') || document.getElementById('sr-status').innerText
+                : null,
             outcomeWithheld: !outcomeVisible,
         };
         PlaytestCheckpoint.records.push(record);
@@ -1847,7 +1854,7 @@
         try {
             if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
             await navigator.clipboard.writeText(field.value);
-            status.textContent = 'Reviewed note copied. Open the board, sign in if requested, and paste it into a new post. Nothing was sent automatically.';
+            status.textContent = 'Reviewed note copied. Open the board and paste it into a new post with your UserInput account. Nothing was sent automatically.';
         } catch (_) {
             if (typeof field.select === 'function') field.select();
             status.textContent = 'Automatic copy is unavailable. Review and copy the note above, then open the board. Nothing was sent automatically.';
