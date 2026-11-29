@@ -153,3 +153,25 @@ test('Fog checkpoint cancellation leaves game state unchanged and export contain
   assert.equal(record.accepted, false);
   assert.equal(record.result, null, 'canceled combat produces no game outcome');
 });
+
+test('Fog playtester can save an optional strategy note and restart the same mode without resolving combat', () => {
+  const game = browserGame();
+  game.run("enterRealm('local'); toggleFogMode(); dismissPassOverlay(); PlaytestCheckpoint.enabled = true");
+  game.run("GameState.board[4][4] = {type:'r',color:'w',hp:28,maxHp:28}; GameState.board[3][4] = {type:'p',color:'b',hp:10,maxHp:10}; refreshFogState(); submitPlayerIntent({type:'MOVE',from:'e4',to:'e5'})");
+  game.get('playtest-strategy-note').value = 'I was trying to trade pawns and did not expect the attacker to hold position.';
+
+  game.run('savePlaytestNoteAndRestart()');
+
+  assert.equal(game.run('GameState.turnNumber'), 1, 'the game restarts from the initial position');
+  assert.equal(game.run('GameState.turn'), 'w');
+  assert.equal(game.run('FogMode.enabled'), true, 'Fog Mode remains selected');
+  assert.equal(game.run('GameState.board[3][4]'), null, 'the conflict state is not replayed');
+  assert.equal(game.run('PlaytestCheckpoint.pending'), null);
+  const record = game.run('PlaytestCheckpoint.records.at(-1)');
+  assert.equal(record.playerChoice, 'save-note-restart');
+  assert.equal(record.strategyNote, 'I was trying to trade pawns and did not expect the attacker to hold position.');
+  assert.equal(record.restartedSameMode, true);
+  assert.equal(record.result, null, 'restart note does not capture hidden or post-move board state');
+  assert.equal(game.get('playtest-checkpoint').hidden, false, 'review export stays available after the restart');
+  assert.equal(game.get('playtest-record-actions').hidden, false);
+});
