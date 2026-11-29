@@ -330,7 +330,7 @@
         <div id="playtest-record-actions" class="checkpoint-actions" hidden>
             <label for="playtest-share-text">Review the note before sharing. Edit out personal details or anything hidden by Fog.</label>
             <textarea id="playtest-share-text" rows="7" maxlength="1500" aria-describedby="playtest-share-help"></textarea>
-            <p id="playtest-share-help">Posting is optional. The DUET Playtest Feedback board is public and requires a signed-in UserInput account to post. The game never sends your note. If you do not have an account, you can keep or export this note.</p>
+            <p id="playtest-share-help">Posting is optional and not required to play. The public DUET Playtest Feedback board requires a signed-in UserInput account; posts are attributed to that account and may document founding alpha tester contributions for future recognition, perks, or titles. The game never sends your note. If you do not have an account, you can keep or export this note.</p>
             <button type="button" id="playtest-copy-share">Copy reviewed note for UserInput</button>
             <a id="playtest-board-link" href="https://userinput.app/s/did:plc:wa3u3bat5knu2hguqmq7siq4/3n3hkoettbg2w?lang=en" target="_blank" rel="noopener noreferrer">Open DUET Playtest Feedback</a>
             <button type="button" id="playtest-export" disabled>Export review record</button>
@@ -1854,7 +1854,7 @@
         try {
             if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
             await navigator.clipboard.writeText(field.value);
-            status.textContent = 'Reviewed note copied. Open the board and paste it into a new post with your UserInput account. Nothing was sent automatically.';
+            status.textContent = 'Reviewed note copied. If you post it on the public board, it will be attributed to your UserInput account and may support future tester recognition. Nothing was sent automatically.';
         } catch (_) {
             if (typeof field.select === 'function') field.select();
             status.textContent = 'Automatic copy is unavailable. Review and copy the note above, then open the board. Nothing was sent automatically.';
