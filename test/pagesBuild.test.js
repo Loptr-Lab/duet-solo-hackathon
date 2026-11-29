@@ -35,6 +35,10 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(game, /images\/IMG_3383\.png/);
     const shared = fs.readFileSync(path.join(site,'style.css'),'utf8');
     assert.match(shared,/--duet-reading-size:1\.125rem/);
+    const splashButtons = shared.match(/#realm-intro \.realm-actions > \.btn-primary \{([^}]+)\}/)[1];
+    assert.match(splashButtons, /font: 400 var\(--duet-reading-size\)\/1\.5 var\(--font-sans\)/);
+    assert.match(splashButtons, /text-transform: none/);
+    assert.doesNotMatch(shared, /#realm-intro \.realm-actions > a\.btn-primary\s*\{/);
     assert.match(shared,/grid-area:sigil; position:relative; inset:auto/);
     assert.doesNotMatch(game, /<style\b|\sstyle\s*=/i);
     assert.ok(fs.existsSync(path.join(site, 'images', 'IMG_3383.png')));
