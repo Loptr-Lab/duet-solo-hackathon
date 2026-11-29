@@ -187,7 +187,7 @@ The external browser tool adds no runtime dependency. Rhapsody's existing `play/
 
 ## Integrated accessibility and PIXIE preview — November 29, 2026
 
-Review branch: [`feat/duet-integrated-coaching-fog-routing`](https://github.com/Loptr-Lab/duet-solo-hackathon/tree/feat/duet-integrated-coaching-fog-routing). Draft PR: [#121](https://github.com/Loptr-Lab/duet-solo-hackathon/pull/121). The preview is a Vercel deployment of the branch's shared static `_site` build. This is branch evidence, not a production release; #69, #70 and #97 remain open.
+PR [#121](https://github.com/Loptr-Lab/duet-solo-hackathon/pull/121) merged to `main` on November 29, 2026. The published build is commit `1d054ef978685b1eb93f40c63f7829e5e63e1052`; the Vercel review preview remains available through its expiring share link. Issues #69, #70 and #97 remain open for human and device acceptance.
 
 ### Observed browser results
 
@@ -203,9 +203,9 @@ The audio settings disclose local-only voice behavior, separate cue and speech s
 
 ### Route and build evidence
 
-On the ready Vercel preview, actual HTTP requests returned 200 for `/`, `/?play=local`, `/style.css`, `/pixie-coaching.js`, `/images/IMG_3383.png`, `/break/`, `/break/duet/`, `/break/duet/review.html`, `/break/duet/project-info.html`, and legacy `/break/duet/play/`. The legacy play URL returns a compatibility redirect to the integrated local game. The same routes, including generated legacy alias, returned 200 from the locally assembled Pages `_site` build. Production spot checks returned 200 for the existing home/game and navigation/assets, including `/break/duet/`; production does not yet serve this branch's `/pixie-coaching.js` (404), as expected before merge/deployment. No production service or remote gameplay boundary was changed.
+Actual HTTP requests against the expiring Vercel review preview returned 200 for `/`, `/break/duet/`, `/break/duet/play/`, `/pixie-coaching.js` and `/style.css`. After the merge, GitHub Pages deployment completed successfully from `main`; production requests to `https://duet.loptrlab.com/`, `/?play=local`, `/style.css`, `/pixie-coaching.js`, `/images/IMG_3383.png`, `/break/duet/`, `/break/duet/play/` and `/break/duet/review.html` returned 200. The legacy play route renders a compatibility handoff that continues to `/?play=local`. The main Vercel deployment is READY but protected by SSO; the public production entry is the existing GitHub Pages domain. No production remote multiplayer service or boundary was changed.
 
-Build checks: `npm run build:pages`, `npm run check`, and the three focused route/onboarding/Pages tests passed (8 tests). The full `npm test` run had 31 passing tests and one test file failed to load because this checkout lacked the existing `socket.io` package; no dependencies were installed or added. Separately, `node --test test/fullMatchFlow.test.js` passed (1 test): two simulated players created, joined and completed a match with a final state. No physical-client or deployed-service multiplayer acceptance run was performed. The Vercel build first failed while auto-detecting the Express app; setting `framework` to `null` made it serve the existing static output correctly.
+The initial post-merge CI and Pages build exposed a stale test assertion that expected the former one-argument `submitPlayerIntent` signature. After updating that assertion, GitHub CI passed all 37 tests and the GitHub Pages build/deployment completed successfully on commit `1d054ef978685b1eb93f40c63f7829e5e63e1052`. Locally, `npm run build:pages` and the focused route/Pages tests passed (4 tests); the full local `npm test` could not load the existing `socket.io` package because it is absent from this checkout. Separately, the existing `node --test test/fullMatchFlow.test.js` regression had passed during the branch playtest. No production multiplayer service was modified or tested as part of this publication.
 
 ### Acceptance still pending
 
