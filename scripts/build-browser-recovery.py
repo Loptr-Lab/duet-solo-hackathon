@@ -6,6 +6,7 @@ s=(root/'public/index.html').read_text()
 start=s.index('<div class="page" id="game-screen"')
 end=s.index('<!-- ===================================================================',start)
 body=s[start:end].strip().replace('id="game-screen" hidden','id="game-screen"')
+body=re.sub(r'<p class="body access-route">.*?</p>', '', body, flags=re.S)
 for ident in ['speak-btn','spectator-toggle','fog-mode-toggle']:
  body=re.sub(r'<button\b[^>]*id="'+ident+r'"[^>]*>.*?</button>','',body,flags=re.S)
 for ident in ['speech-instructions','speech-status']:

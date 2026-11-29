@@ -1205,3 +1205,29 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 :where(html.duet-recovery) body{overflow-x:hidden} :where(html.duet-recovery) .page{max-width:1200px} :where(html.duet-recovery) a{color:var(--amber-light)} :where(html.duet-recovery) button{min-height:44px} :where(html.duet-recovery) nav{margin-bottom:20px} :where(html.duet-recovery) .board-access{margin:16px 0;padding:16px;border:1px solid var(--border-hairline)} :where(html.duet-recovery) .board-access h2{font-size:16px} :where(html.duet-recovery) .board-access p{line-height:1.5} :where(html.duet-recovery) #board-navigator{padding:14px;border:2px solid var(--amber-light);width:fit-content;cursor:pointer} :where(html.duet-recovery) #board-navigator:focus-visible{outline:3px solid white;outline-offset:3px} :where(html.duet-recovery) .sq.keyboard-cursor{outline:3px solid var(--amber-light);outline-offset:-4px;z-index:1} :where(html.duet-recovery) #board-key-settings button{margin:8px 8px 0 0}  :where(html.duet-recovery) .board-row{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:start} :where(html.duet-recovery) #visual-board{width:100%;max-width:720px;aspect-ratio:1;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))} :where(html.duet-recovery) .board-row .sidebar{min-width:0;width:auto;gap:20px} :where(html.duet-recovery) .board-row .panel{max-width:none;padding:16px} :where(html.duet-recovery) .piece-token{width:72%;height:72%;font-size:clamp(18px,3vw,36px)} :where(html.duet-recovery) .piece-token.special{width:80%;height:80%;font-size:clamp(18px,2.7vw,32px)} @media(max-width:700px){:where(html.duet-recovery) .board-row{grid-template-columns:minmax(0,1fr)} :where(html.duet-recovery) .board-row .sidebar{width:100%} :where(html.duet-recovery) .piece-token{font-size:clamp(18px,5vw,32px)} :where(html.duet-recovery) .piece-token.special{font-size:clamp(18px,4.7vw,30px)}} :where(html.duet-recovery) .recovery-support-row{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:24px;align-items:start;margin:24px 0} :where(html.duet-recovery) .recovery-support-row .panel{max-width:none;min-width:0} :where(html.duet-recovery) .recovery-menus{display:grid;gap:16px;min-width:0} :where(html.duet-recovery) .recovery-menus .key-row{margin:0;padding:16px;gap:12px} :where(html.duet-recovery) .recovery-menus .key-panel{min-width:0;gap:8px} :where(html.duet-recovery) .recovery-menus .key-token{width:32px;height:32px;flex-shrink:0} :where(html.duet-recovery) .recovery-support-row button{white-space:normal;margin-top:8px;max-width:100%} @media(max-width:700px){:where(html.duet-recovery) .recovery-support-row{grid-template-columns:minmax(0,1fr)}}
 
 :where(html.duet-hub) .review-spacer{margin-top:18px}
+
+/* Reveal playable information through contrast, not decorative brightness.
+   Keep Fog visibility rules unchanged. Shared by the official and recovery boards. */
+:where(html.duet-game) {--text-muted:#c2c2c2}
+:where(html.duet-game) .page{max-width:1200px}
+:where(html.duet-game) :is(.body,.quickstart,.tagline,.turn-meta,.panel p,.panel-eyebrow,.history-log,.legend-key,.help-body,.command-bar-field input,.btn-primary,.chip,.board-access p,.board-access summary,.access-route){font-size:1.125rem;line-height:1.5}
+:where(html.duet-game) :is(.btn-primary,.chip){min-height:44px;white-space:normal}
+:where(html.duet-game) .board-row{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start}
+:where(html.duet-game) :is(#visual-board,#remote-board){width:min(100%,640px);max-width:100%;aspect-ratio:1;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));flex:0 1 640px}
+:where(html.duet-game) .sidebar{min-width:0;max-width:100%}
+:where(html.duet-game) .sq.light{background-color:#303030}
+:where(html.duet-game) .sq.dark{background-color:#101010}
+:where(html.duet-game) .sq{border:1px solid #777}
+:where(html.duet-game) .piece-token{width:76%;height:76%;font-size:clamp(1.1rem,4vw,2.25rem);color:#fff;opacity:1;background:#080808}
+:where(html.duet-game) .piece-token.special{width:82%;height:82%;font-size:clamp(1.1rem,3.8vw,2.1rem)}
+:where(html.duet-game) .piece-token.owner-w{border:3px solid #e6bc69}
+:where(html.duet-game) .piece-token.owner-b{border:3px dashed #f1f1f1}
+:where(html.duet-game) .sq.selected{box-shadow:inset 0 0 0 3px #fff}
+:where(html.duet-game) .legal-dot{width:clamp(8px,1.5vw,14px);height:clamp(8px,1.5vw,14px);background:#f4d28b;border:1px solid #111;opacity:1}
+:where(html.duet-game) .sq.fog-unexplored{border-color:#333}
+:where(html.duet-game) .sq.fog-stale{filter:grayscale(60%) brightness(.8)}
+:where(html.duet-game) .hp-badge{font-size:.875rem;color:#fff;background:#080808;bottom:0;max-width:100%}
+:where(html.duet-game) .access-route a{text-decoration:underline}
+:where(html.duet-game) :is(a,button,input,summary):focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:700px){:where(html.duet-game) .board-row{flex-direction:column}:where(html.duet-game) :is(#visual-board,#remote-board){flex:auto}:where(html.duet-game) .sidebar{width:100%}}
+@media(forced-colors:active){:where(html.duet-game) .piece-token.owner-b{border-style:dashed}:where(html.duet-game) .piece-token.owner-w{border-style:solid}}

@@ -56,6 +56,10 @@ PDF deadline is October 30, 11:59 p.m. PT (October 31, 06:59 London), earlier th
 the mission screenshot. Entrant eligibility and OpenAI-mission qualification
 remain unconfirmed; code completion does not establish either.
 
+## Accessibility continuity review — November 29, 2026
+
+Current main already incorporates the earlier recovery branch's keyboard/remapping and optional local speech controls in the existing generated recovery surface; do not merge the stale branch wholesale. This repair exposes that existing local Classic experience from the official game entry and raises shared board contrast, piece size, text and visible focus, preserving darkness and Fog information rules. Solid gold versus dashed light borders distinguish sides without relying on hue alone. The official game still uses its command bar; remapping and optional local narration are not represented as remote/Fog capabilities. Issues #69, #70 and #97 remain open for real assistive-technology acceptance. No engine, identity, Railway or gameplay rule change.
+
 ## Browser recovery accessibility testing
 
 A separate static recovery serves local Classic play after the cloud trial ended.
