@@ -1239,6 +1239,11 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 :where(html.duet-game) .coaching-consent legend{padding:0 0 8px}
 :where(html.duet-game) .coaching-consent label{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;cursor:pointer}
 :where(html.duet-game) .coaching-consent input{width:24px;height:24px;flex:0 0 24px;accent-color:#d4a853}
+:where(html.duet-game) .onboarding-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,.85fr);grid-template-areas:"intro keyboard" "coaching keyboard";gap:8px 24px;align-items:start}
+:where(html.duet-game) .onboarding-intro{grid-area:intro;min-width:0}
+:where(html.duet-game) .coaching-setup{grid-area:coaching;min-width:0}
+:where(html.duet-game) .keyboard-access{grid-area:keyboard;align-self:start;min-width:0;margin:0;padding:12px}
+:where(html.duet-game) .keyboard-access>summary{min-height:48px;padding:8px 0;font-weight:700;cursor:pointer}
 :where(html.duet-game) .pixie-tip{margin-top:16px;padding:16px;border:1px solid #d4a853;border-left:4px solid #d4a853;background:#111}
 :where(html.duet-game) .pixie-tip p{margin:8px 0 14px}
 :where(html.duet-game) .pixie-tip button{min-height:48px;margin:4px 8px 4px 0}
@@ -1260,6 +1265,8 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 }
 @media(max-width:700px){
  :where(html.duet-game) .board-access{padding:14px}
+ :where(html.duet-game) .onboarding-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "keyboard" "coaching";gap:8px}
+ :where(html.duet-game) .keyboard-access{margin:0;padding:10px}
  :where(html.duet-game) .coaching-consent label{align-items:flex-start;padding-block:10px}
  :where(html.duet-game) #board-key-settings button,:where(html.duet-game) #audio-settings button{max-width:100%;white-space:normal}
 }

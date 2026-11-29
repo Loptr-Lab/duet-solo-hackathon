@@ -212,25 +212,6 @@
         <div class="turn-meta" id="turn-meta" aria-hidden="true">Move 1 &middot; White</div>
     </div>
 
-    <section class="board-access" id="board-access" aria-labelledby="board-access-title">
-        <h2 id="board-access-title">Keyboard board navigation</h2>
-        <p id="board-key-help">Tab to Navigate board. Arrow keys move the cursor; Enter selects a piece, then a target. Escape cancels; R reads the square. Tab leaves the board. Typed moves and square queries remain available below.</p>
-        <div id="board-navigator" tabindex="0" role="application" aria-label="Navigate board" aria-describedby="board-key-help">Navigate board · arrow keys and Enter</div>
-        <p id="board-input-status" role="status" aria-live="polite" aria-atomic="true">Cursor starts at e2.</p>
-        <details id="board-key-settings">
-            <summary>Remap keyboard or adaptive-switch keys</summary>
-            <p>Choose an action, then press its new key. Each key must be unique. Settings last until this page is refreshed. Devices must send keyboard keys; direct gamepad and TV-remote support are not included.</p>
-            <button type="button" id="bind-up" onclick="beginBoardBinding('up')">up</button>
-            <button type="button" id="bind-down" onclick="beginBoardBinding('down')">down</button>
-            <button type="button" id="bind-left" onclick="beginBoardBinding('left')">left</button>
-            <button type="button" id="bind-right" onclick="beginBoardBinding('right')">right</button>
-            <button type="button" id="bind-select" onclick="beginBoardBinding('select')">select</button>
-            <button type="button" id="bind-cancel" onclick="beginBoardBinding('cancel')">cancel</button>
-            <button type="button" id="bind-read" onclick="beginBoardBinding('read')">read</button>
-            <button type="button" onclick="resetBoardKeys()">Restore default keys</button>
-        </details>
-    </section>
-
     <div class="board-row">
         <div id="visual-board" aria-hidden="true"></div>
         <div id="pass-overlay" class="pass-overlay hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pass-overlay-heading" tabindex="-1">
@@ -292,22 +273,44 @@
         &nbsp;&middot;&nbsp; or click two squares on the board below &nbsp;&middot;&nbsp; or tap Speak Move
     </p>
 
-    <section class="board-access" id="pixie-onboarding" aria-labelledby="pixie-onboarding-title">
-        <h2 id="pixie-onboarding-title">New to DUET?</h2>
-        <p>Learn how familiar chess strategies change in DUET with PIXIE as your guide.</p>
-        <fieldset class="coaching-consent">
-            <legend>Activate PIXIE coaching separately for each player</legend>
-            <label for="pixie-coach-white"><input type="checkbox" id="pixie-coach-white"> White player · Activate PIXIE coaching</label>
-            <label for="pixie-coach-black"><input type="checkbox" id="pixie-coach-black"> Black player · Activate PIXIE coaching</label>
-        </fieldset>
-        <p><em>Up to three strategic tips per match. Each player can turn coaching off at any time.</em></p>
-        <section id="pixie-tip" class="pixie-tip" aria-labelledby="pixie-tip-heading" hidden>
-            <h3 id="pixie-tip-heading">PIXIE · Tip <span id="pixie-tip-count"></span> of 3</h3>
-            <p id="pixie-tip-text"></p>
-            <button type="button" id="pixie-read-tip" onclick="speakGameMessage(document.getElementById('pixie-tip-text').textContent)">Read tip aloud</button>
-            <button type="button" id="pixie-stop-tip" onclick="stopPixieCoaching()">I'll take it from here</button>
-        </section>
-        <p id="pixie-tip-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section class="board-access onboarding-layout" id="pixie-onboarding" aria-labelledby="pixie-onboarding-title">
+        <div class="onboarding-intro">
+            <h2 id="pixie-onboarding-title">New to DUET?</h2>
+            <p>Learn how familiar chess strategies change in DUET with PIXIE as your guide.</p>
+        </div>
+        <div class="coaching-setup">
+            <fieldset class="coaching-consent">
+                <legend>Activate PIXIE coaching separately for each player</legend>
+                <label for="pixie-coach-white"><input type="checkbox" id="pixie-coach-white"> White player · Activate PIXIE coaching</label>
+                <label for="pixie-coach-black"><input type="checkbox" id="pixie-coach-black"> Black player · Activate PIXIE coaching</label>
+            </fieldset>
+            <p><em>Up to three strategic tips per match. Each player can turn coaching off at any time.</em></p>
+            <section id="pixie-tip" class="pixie-tip" aria-labelledby="pixie-tip-heading" hidden>
+                <h3 id="pixie-tip-heading">PIXIE · Tip <span id="pixie-tip-count"></span> of 3</h3>
+                <p id="pixie-tip-text"></p>
+                <button type="button" id="pixie-read-tip" onclick="speakGameMessage(document.getElementById('pixie-tip-text').textContent)">Read tip aloud</button>
+                <button type="button" id="pixie-stop-tip" onclick="stopPixieCoaching()">I'll take it from here</button>
+            </section>
+            <p id="pixie-tip-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <details class="board-access keyboard-access" id="board-access">
+            <summary>Keyboard board navigation</summary>
+            <p id="board-key-help">Focus Navigate board to begin. Arrow keys move the cursor; Enter selects a piece, then a target. Escape cancels; R reads the square. Tab leaves the board. Typed moves and square queries remain available below.</p>
+            <div id="board-navigator" tabindex="0" role="application" aria-label="Navigate board" aria-describedby="board-key-help">Navigate board · arrow keys and Enter</div>
+            <p id="board-input-status" role="status" aria-live="polite" aria-atomic="true">Cursor starts at e2.</p>
+            <details id="board-key-settings">
+                <summary>Remap keyboard or adaptive-switch keys</summary>
+                <p>Choose an action, then press its new key. Each key must be unique. Settings last until this page is refreshed. Devices must send keyboard keys; direct gamepad and TV-remote support are not included.</p>
+                <button type="button" id="bind-up" onclick="beginBoardBinding('up')">up</button>
+                <button type="button" id="bind-down" onclick="beginBoardBinding('down')">down</button>
+                <button type="button" id="bind-left" onclick="beginBoardBinding('left')">left</button>
+                <button type="button" id="bind-right" onclick="beginBoardBinding('right')">right</button>
+                <button type="button" id="bind-select" onclick="beginBoardBinding('select')">select</button>
+                <button type="button" id="bind-cancel" onclick="beginBoardBinding('cancel')">cancel</button>
+                <button type="button" id="bind-read" onclick="beginBoardBinding('read')">read</button>
+                <button type="button" onclick="resetBoardKeys()">Restore default keys</button>
+            </details>
+        </details>
     </section>
 
     <section id="playtest-checkpoint" class="board-access playtest-checkpoint" aria-labelledby="playtest-checkpoint-title" hidden>
@@ -827,6 +830,7 @@
                 overlay.setAttribute('aria-hidden', 'true');
             }
         }
+        document.getElementById('board-access').open = true;
         const color = GameState.turn;
         const prev = previousVisible[color];
         const now = visionMaps[color];
