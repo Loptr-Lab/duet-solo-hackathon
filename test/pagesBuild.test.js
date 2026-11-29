@@ -22,10 +22,15 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     const projectHistory = fs.readFileSync(path.join(site, 'break', 'duet', 'project-info.html'), 'utf8');
     const gameSitemap = fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8');
     const breakSitemap = fs.readFileSync(path.join(site, 'break', 'sitemap.xml'), 'utf8');
+    const signIn = fs.readFileSync(path.join(site, 'signin.html'), 'utf8');
 
     assert.match(game, /<link rel="canonical" href="https:\/\/duet\.loptrlab\.com\/">/);
     assert.match(game, /Play locally · two players/);
     assert.match(game, /Play remotely · create or join a room/);
+    assert.match(game, /<h1 id="realm-heading">Enter the Obsidian Realm\.<\/h1>/);
+    assert.match(game, /images\/duet-queen-knight\.png/);
+    assert.ok(fs.existsSync(path.join(site, 'images', 'duet-queen-knight.png')));
+    assert.match(game, /PIXIE does not receive your AT Protocol identity/);
     assert.match(game, /DUET_MULTIPLAYER_ORIGIN = 'https:\/\/duet-multiplayer-production\.up\.railway\.app'/);
     assert.doesNotMatch(game, /id="project-info"/);
     assert.match(game, /href="https:\/\/duet\.loptrlab\.com\/break\/duet\/review\.html"/);
@@ -42,4 +47,7 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.doesNotMatch(breakHome, /https:\/\/break\.loptrlab\.com/);
     assert.ok(fs.existsSync(path.join(site, 'client', 'DuetClient.js')));
     assert.ok(fs.existsSync(path.join(site, 'break', 'duet', 'play', 'index.html')));
+    assert.match(signIn, /href="\.\/style\.css"/);
+    assert.doesNotMatch(signIn, /<style\b/i);
+    assert.match(signIn, /does not authorize posting, publish anything to your PDS, or connect your identity to a match/);
 });

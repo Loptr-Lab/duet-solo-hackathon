@@ -1,4 +1,22 @@
-# Duet OAuth — Production Configuration
+# DUET AT Protocol OAuth — Previous server configuration
+
+## Current deployment boundary
+
+Cloud Run was discontinued after its trial ended. The DUET player site now runs as
+static GitHub Pages, and its existing Railway `duet-multiplayer` deployment is a
+memory-only multiplayer demo. GitHub Pages cannot host the OAuth routes described
+below. The current Railway service has no attached database or persistent volume,
+so this prior Firestore-backed OAuth configuration is not active or deployable as
+written. Do not provision Cloud Run or treat OAuth as restored from the presence
+of this source code or the `/signin.html` status page.
+
+The server-side OAuth implementation can be reconsidered on an already-approved
+backend only after durable private state storage, the OAuth signing key, public
+HTTPS metadata/callback routing, required database access, and the consent and
+session controls below are available and tested. AT Protocol authentication must
+remain separate from PIXIE game help, match-seat identity, public posting, and
+player-owned game-record saving. No credentials or account identity are passed to
+PIXIE. Guest gameplay remains available.
 
 This is the deployment checklist for DUET account sign-in and the separate controlled Weaver participation system.
 
@@ -12,22 +30,22 @@ If `/auth/me` is still missing after deployment, privately verify the required o
 
 ## Canonical public origin
 
-The production OAuth origin is:
+The previous proposed OAuth origin was:
 
 `https://duet.loptrlab.com`
 
-Set both of these values to that exact origin, with no trailing slash:
+The earlier deployment expected both values to match that origin, with no trailing slash:
 
 ```text
 PUBLIC_URL=https://duet.loptrlab.com
 ATPROTO_BASE_URL=https://duet.loptrlab.com
 ```
 
-The Cloud Run service URL remains an infrastructure endpoint. It should not be used as the public OAuth client origin once the custom domain is serving the application.
+The former Cloud Run service URL was an infrastructure endpoint. It is discontinued and must not be used as the public OAuth client origin.
 
 ## Required production secrets / configuration
 
-Set these in the Cloud Run service configuration or an appropriate secret-management system. Do not commit values to GitHub.
+These values are not configured for the current deployment. If a server backend is approved later, keep them in that service's secret manager; do not commit values to GitHub.
 
 ```text
 ATPROTO_OAUTH_PRIVATE_KEY=<confidential ES256 private key material>
@@ -35,7 +53,7 @@ ATPROTO_OAUTH_KEY_ID=duet-key-1
 INVITATION_APPROVER_DID=<DID of the human who may approve invitations>
 ```
 
-The OAuth client publishes public client metadata at:
+The previous OAuth client was configured to publish public client metadata at:
 
 `https://duet.loptrlab.com/client-metadata.json`
 
@@ -49,13 +67,13 @@ The OAuth callback is:
 
 ## Firestore
 
-The application uses the existing Google Cloud project configured for Duet:
+The prior implementation used the existing Google Cloud project configured for Duet:
 
 ```text
 GOOGLE_CLOUD_PROJECT=adept-crossing-106819
 ```
 
-The Cloud Run service identity must have the required Firestore access. No database credentials belong in the repository.
+The former server identity required Firestore access. The current Railway demo has no attached database or persistent volume. No database credentials belong in the repository.
 
 ## Controlled participation flow
 

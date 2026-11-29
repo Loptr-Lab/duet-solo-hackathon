@@ -33,7 +33,7 @@ Duet: Solo is an accessible strategy game experience designed for blind and low-
 The application includes:
 - Accessible game interaction patterns for screen readers
 - PIXIE: eight fixed game-help answers and a neutral game-help fallback, with no model API call
-- Cloud Run deployability for judging/demo reliability
+- A static GitHub Pages player surface at `duet.loptrlab.com`, with local play and the existing Railway multiplayer demo
 - An "Obsidian Realm" landing screen that leads into two gameplay modes: a classic ruleset, and an experimental Fog Mode (elevation-based vision and HP combat) — both built to the same accessibility standard, with information gated by fog rather than hidden only visually (see below)
 
 ---
@@ -58,9 +58,9 @@ is not proof that the currently serving revision includes it. See the
   - Two gameplay modes, both sharing the same rules engine and accessible command bar: Classic (instant capture) and an optional Fog Mode toggle (elevation terrain, fog of war, HP-based combat).
   - Fog Mode's accessibility design gates *information*, not just visuals: querying a square via the command bar or screen reader returns only what a sighted player would actually see (visible, last-known/stale, or unexplored) — fog is a fairness mechanic, not an accessibility gap.
   - The Radius of Ruin / Sanctuary auras use a data-driven "breathing" animation (CSS custom properties set per-render from live board state — how many pieces are currently veiled or sheltered) rather than a fixed decorative pulse, with `prefers-reduced-motion` respected throughout.
-- **Backend:** Node.js + Express (`server.js`)
+- **Multiplayer backend:** Node.js + Express + Socket.IO (`server.js`), deployed as the existing Railway memory demo
 - **Support endpoint in current source:** `POST /api/agent` (fixed answers; no model call)
-- **Hosting target:** Google Cloud Run
+- **Player site:** GitHub Pages. **Remote rooms:** the existing Railway service. GitHub Pages does not run the Node server or authentication routes.
 
 ---
 
@@ -84,12 +84,15 @@ Open `http://localhost:8080`
 ---
 
 ## Deployment evidence and approval
-Cloud Run is the hosting target. A reachable page does not establish the serving
-commit, provider configuration, Firestore access, or functioning model/posting services.
+GitHub Pages is the production player-site host; the existing Railway service hosts
+the temporary multiplayer demo. Cloud Run was discontinued after its trial ended.
+A reachable page does not establish the serving commit or prove the remote service,
+PIXIE endpoint, AT Protocol sign-in, or player-owned saving is available.
 
 Read [the operations handoff](docs/OPERATIONS_HANDOFF.md) before changing production.
-Verify serving source, traffic, trigger and required configuration privately and
-reconfirm the owner's build-approval setting. Keep the Gemini key absent.
+Verify the Pages source/custom domain and Railway service privately. Keep OAuth
+disabled until an approved server backend has durable private state, required
+credentials and tested callback routes. Keep the Gemini key absent.
 
 On October 5, 2026 at 07:55 America/Chicago, the owner explicitly authorized an exception to the merge hold on #68/#67/#71 and requested the changes needed to continue development. This waives the merge prerequisite; it does not establish completed external review, accessibility acceptance, Xbox approval or a production deployment. Review evidence remains pending under #69 and hands-on results under #70.
 See [release status and remaining work](docs/RELEASE_STATUS.md).
@@ -101,11 +104,13 @@ A public fork supplies and pays for its own services. Follow
 ---
 
 ## Evidence for judges
-This repository contains the browser client, Cloud Run deployment materials, a
-fixed PIXIE game-help path, and accessibility-oriented gameplay design,
-including Fog Mode. Current deployment, help interaction, remote-match persistence and
-assistive-technology usability require dated runtime evidence. Historical hackathon
-claims are not current infrastructure verification.
+This repository contains the browser client, legacy Cloud Run deployment materials,
+a fixed PIXIE game-help path, and accessibility-oriented gameplay design,
+including Fog Mode. Cloud Run was discontinued after its trial ended. Current
+player-site hosting is GitHub Pages; remote rooms use the existing Railway memory
+demo. Do not treat legacy Cloud Run files as the current deployment. Current help
+interaction, room availability and assistive-technology usability require dated
+runtime evidence.
 
 ---
 
