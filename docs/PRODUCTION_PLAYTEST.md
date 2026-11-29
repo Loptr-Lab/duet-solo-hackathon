@@ -184,3 +184,49 @@ PLAYWRIGHT_MODULE=/path/to/playwright CHROMIUM_PATH=/path/to/chromium DUET_TEST_
 ```
 
 The external browser tool adds no runtime dependency. Rhapsody's existing `play/tests/browser.cjs` remains its reproducible check. Neither browser script impersonates a physical device or mutates game state to reach the ending. Independent participants and actual iPad Safari, MouthPad, VOX and VoiceOver remain separate gates. Lead-search results belong only in the paired PR review handoff, not this public test surface.
+
+## Integrated accessibility and PIXIE preview — November 29, 2026
+
+Review branch: [`feat/duet-integrated-coaching-fog-routing`](https://github.com/Loptr-Lab/duet-solo-hackathon/tree/feat/duet-integrated-coaching-fog-routing). Draft PR: [#121](https://github.com/Loptr-Lab/duet-solo-hackathon/pull/121). The preview is a Vercel deployment of the branch's shared static `_site` build. This is branch evidence, not a production release; #69, #70 and #97 remain open.
+
+### Observed browser results
+
+A cloud Chrome browser exercised the Vercel preview on November 29. The browser version and physical device/OS were not available to record. Two local Classic matches completed from the primary game: one by clicking board squares and one by keyboard-only board navigation. Both followed the 34-ply tested line and ended with the game log announcing “Black's Rebirth has lost control. White wins.” These were automated browser actions, not two independent players or human accessibility acceptance.
+
+The primary game's accessibility tree exposed board navigation instructions, square queries, typed commands, turn changes and the game log. Observed checks included an occupied-square query (`e2 has White Pawn`), a rejected illegal move, Escape cancellation, and rejection of a duplicate remapped key. The end-of-game log and winner were readable in the browser accessibility tree. This is browser accessibility-tree evidence; no screen reader was connected.
+
+PIXIE coaching was off by default for both players. After a legal `e2e4`, White received the locally authored King’s Pawn tip; after a legal `e7e5`, independently opted-in Black received its reply tip. The tip explained the traditional connection without claiming DUET optimality. The “I'll take it from here” action hid the tip and disabled the player whose tip was shown. The Fog-mode stop button was also tested: it hid the tip and disabled White's coaching; a new Fog match left both players off. The three-tip cap, de-duplication, spoken stop phrase, undo/recovery/reconnection limits remain unverified.
+
+Fog Mode started in the same primary game. An out-of-vision `d8` query returned “unexplored. You have no information on it.” The tested handoff sequence showed a private view reveal after each move. A separate 29-ply Fog run exercised opening, elevation-aware views, handoffs and several combat exchanges. The Classic line diverged at occupied-square moves because Fog combat damages instead of immediately capturing; later attempts also met blocked pieces. The game did not reach game over, so this is **partial**, not a completed Fog match. After White's Rebirth defeated the pawn on f7 and advanced, h5 correctly reported last-known White Rebirth data with a staleness warning. This matched the move log and was not a defect. An opted-in White received the King’s Pawn tip on White's next revealed turn after Black replied; it included terrain/elevation context and did not disclose board information. The Fog tip was stopped and a new match reset both players to off. Fog victory, long-match hidden-information leakage, three-tip/de-duplication and recovery/reconnection limits, and audio privacy need more playtesting.
+
+The audio settings disclose local-only voice behavior, separate cue and speech settings, and report that no installed local voice is available in this browser. No spoken narration was heard or accepted. Do not treat visible controls as proof of speech output or of screen-reader compatibility.
+
+### Route and build evidence
+
+On the ready Vercel preview, actual HTTP requests returned 200 for `/`, `/?play=local`, `/style.css`, `/pixie-coaching.js`, `/images/IMG_3383.png`, `/break/`, `/break/duet/`, `/break/duet/review.html`, `/break/duet/project-info.html`, and legacy `/break/duet/play/`. The legacy play URL returns a compatibility redirect to the integrated local game. The same routes, including generated legacy alias, returned 200 from the locally assembled Pages `_site` build. Production spot checks returned 200 for the existing home/game and navigation/assets, including `/break/duet/`; production does not yet serve this branch's `/pixie-coaching.js` (404), as expected before merge/deployment. No production service or remote gameplay boundary was changed.
+
+Build checks: `npm run build:pages`, `npm run check`, and the three focused route/onboarding/Pages tests passed (8 tests). The full `npm test` run had 31 passing tests and one test file failed to load because this checkout lacked the existing `socket.io` package; no dependencies were installed or added. Separately, `node --test test/fullMatchFlow.test.js` passed (1 test): two simulated players created, joined and completed a match with a final state. No physical-client or deployed-service multiplayer acceptance run was performed. The Vercel build first failed while auto-detecting the Express app; setting `framework` to `null` made it serve the existing static output correctly.
+
+### Acceptance still pending
+
+No iPad Safari, VoiceOver, MouthPad, VOX, Fire TV VoiceView, or independent human tester was available. Mobile/iPad/desktop responsive widths, 200% text scaling, touch-target size, contrast/focus in physical use, and reduced-motion behavior were not manually accepted. Spoken narration and physical audio were not tested. Complete Fog match, the full coaching-limit/recovery matrix, and a separate deployed remote multiplayer regression remain outstanding. Keep existing human gates #69 (qualified game/accessibility review), #70 (full-match/device acceptance), and #97 (human keyboard/screen-reader evidence) open.
+
+### Tactical conflict choice checkpoint — preview only
+
+The opt-in `?playtest=1` preview now pauses before a legal Fog move onto a visible enemy-occupied square. The player can resolve the conflict using the current Fog combat rule, enter and run another coordinate move through normal validation, or cancel without changing the board. The anonymous record stays in the browser until exported; the preview has no upload path. Checkpoint automation tests pass.
+
+**Player choice observed in the preview, November 29, 2026, build `6a162a9045c4ce435da28686a5b744c6a6b28009`:** after `e2e4` and `d7d5`, the player submitted legal `e4d5`, then chose **Resolve with current Fog combat rules**. The preview ran the existing attack: White Pawn attacked the Black Pawn on d5 for 4 damage; the target remained at 6/10 HP, the attacking Pawn held position, and the turn advanced to Black. This entry is transcribed from the observed preview status and game log; it was saved here for review without player identity or hidden-square data. It is one playtest observation, not a rules approval or accessibility acceptance result.
+
+```json
+{
+  "checkpoint": "fog-occupied-square-combat",
+  "mode": "Fog",
+  "attemptedMove": "e4d5",
+  "playerChoice": "resolve-current-fog-combat",
+  "accepted": true,
+  "result": "White Pawn attacks Pawn on d5 for 4 damage (6/10 HP left). Pawn holds position.",
+  "outcomeWithheld": false
+}
+```
+
+This is a paced playtest interaction, not a new combat system. The current Fog implementation resolves occupied-square attacks through per-piece HP and attack damage, with elevation affecting damage. Cards/dice are not wired into this two-player mode; `docs/design/dueling-systems.md` marks card conflict arbitration as open and places the card stage later in the progression. The Federation Commander / Federation & Empire references inform the turn-based tactical pacing only; no rules have been copied. Keep external rules review #69 and human/device gates #70 and #97 open.

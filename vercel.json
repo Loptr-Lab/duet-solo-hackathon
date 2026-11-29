@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build:pages",
+  "outputDirectory": "_site",
+  "trailingSlash": true
+}

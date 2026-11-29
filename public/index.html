@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Veiled Dominion: Duet</title>
     <link rel="stylesheet" href="./style.css">
+    <script src="./pixie-coaching.js"></script>
 
 <link rel="canonical" href="https://duet.loptrlab.com/">
 <meta name="description" content="Play DUET, an independent two-player strategy game from Loptr Lab. Try local play or remote Classic matches and help test keyboard and screen-reader access.">
@@ -59,7 +60,6 @@
         </div>
         <div class="realm-actions" role="group" aria-label="Choose a DUET action">
           <button type="button" class="btn-primary" onclick="enterRealm('local')">Play locally · two players</button>
-          <a class="btn-primary" href="/break/duet/play/">Play with keyboard navigation and optional spoken feedback</a>
           <button type="button" class="btn-primary" onclick="RemoteMode.enterLobby()">Play remotely · create or join a room</button>
           <a class="btn-primary splash-involved" href="https://duet.loptrlab.com/break/">Get involved</a>
           <a class="btn-primary" href="https://duet.loptrlab.com/break/duet/review.html">Status &amp; next steps</a>
@@ -114,7 +114,7 @@
         </aside>
     </div>
 
-    <div class="controls">
+    <div class="controls" id="command-controls">
         <div class="controls-row command-bar">
             <div class="command-bar-field">
                 <span aria-hidden="true">&rsaquo;</span>
@@ -198,10 +198,10 @@
 
     <div id="sr-status" class="sr-only" role="status" aria-live="assertive" aria-atomic="true"></div>
 
-    <p class="body access-route">Need larger pieces, remappable board keys or optional local spoken feedback? <a href="/break/duet/play/">Open the existing accessible local Classic build</a>. This starts a separate match; remote and Fog Mode are not included there.</p>
     <div class="toolbar" id="game-area">
         <div class="chip-row" role="group" aria-label="Game options">
-            <button type="button" class="chip" id="audio-btn" onclick="toggleAudio()">Toggle Audio Cue</button>
+            <button type="button" class="chip" id="audio-btn" onclick="toggleAudio()" aria-pressed="false">Toggle Audio Cue</button>
+            <button type="button" class="chip" id="new-game-btn" onclick="initGame()">New game</button>
             <button type="button" class="chip" id="ds-ai-toggle" aria-pressed="false" onclick="toggleAI()">AI: Off</button>
             <button type="button" class="chip" data-depth="2" onclick="selectDifficulty(2, this)">Easy</button>
             <button type="button" class="chip active" data-depth="3" onclick="selectDifficulty(3, this)">Medium</button>
@@ -214,7 +214,8 @@
 
     <div class="board-row">
         <div id="visual-board" aria-hidden="true"></div>
-        <div id="pass-overlay" class="pass-overlay hidden" aria-hidden="true">
+        <div id="pass-overlay" class="pass-overlay hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pass-overlay-heading" tabindex="-1">
+            <h2 id="pass-overlay-heading">Fog Mode handoff</h2>
             <p>Fog Mode is on. Pass the device and look away.</p>
             <div class="turn-name" id="pass-overlay-name">White's turn</div>
             <button type="button" class="btn-primary" id="pass-overlay-btn" onclick="dismissPassOverlay()">I'm ready — reveal my view</button>
@@ -271,6 +272,82 @@
         Move: <kbd>e2e4</kbd> &nbsp;&middot;&nbsp; Look at a square: <kbd>e4</kbd> &nbsp;&middot;&nbsp; Press Enter
         &nbsp;&middot;&nbsp; or click two squares on the board below &nbsp;&middot;&nbsp; or tap Speak Move
     </p>
+
+    <section class="board-access onboarding-layout" id="pixie-onboarding" aria-labelledby="pixie-onboarding-title">
+        <div class="onboarding-intro">
+            <h2 id="pixie-onboarding-title">New to DUET?</h2>
+            <p>Learn how familiar chess strategies change in DUET with PIXIE as your guide.</p>
+        </div>
+        <div class="coaching-setup">
+            <fieldset class="coaching-consent">
+                <legend>Activate PIXIE coaching separately for each player</legend>
+                <label for="pixie-coach-white"><input type="checkbox" id="pixie-coach-white"> White player · Activate PIXIE coaching</label>
+                <label for="pixie-coach-black"><input type="checkbox" id="pixie-coach-black"> Black player · Activate PIXIE coaching</label>
+            </fieldset>
+            <p><em>Up to three strategic tips per match. Each player can turn coaching off at any time.</em></p>
+            <section id="pixie-tip" class="pixie-tip" aria-labelledby="pixie-tip-heading" hidden>
+                <h3 id="pixie-tip-heading">PIXIE · Tip <span id="pixie-tip-count"></span> of 3</h3>
+                <p id="pixie-tip-text"></p>
+                <button type="button" id="pixie-read-tip" onclick="speakGameMessage(document.getElementById('pixie-tip-text').textContent)">Read tip aloud</button>
+                <button type="button" id="pixie-stop-tip" onclick="stopPixieCoaching()">I'll take it from here</button>
+            </section>
+            <p id="pixie-tip-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <details class="board-access keyboard-access" id="board-access">
+            <summary>Keyboard board navigation</summary>
+            <p id="board-key-help">Focus Navigate board to begin. Arrow keys move the cursor; Enter selects a piece, then a target. Escape cancels; R reads the square. Tab leaves the board. Typed moves and square queries remain available below.</p>
+            <div id="board-navigator" tabindex="0" role="application" aria-label="Navigate board" aria-describedby="board-key-help">Navigate board · arrow keys and Enter</div>
+            <p id="board-input-status" role="status" aria-live="polite" aria-atomic="true">Cursor starts at e2.</p>
+            <details id="board-key-settings">
+                <summary>Remap keyboard or adaptive-switch keys</summary>
+                <p>Choose an action, then press its new key. Each key must be unique. Settings last until this page is refreshed. Devices must send keyboard keys; direct gamepad and TV-remote support are not included.</p>
+                <button type="button" id="bind-up" onclick="beginBoardBinding('up')">up</button>
+                <button type="button" id="bind-down" onclick="beginBoardBinding('down')">down</button>
+                <button type="button" id="bind-left" onclick="beginBoardBinding('left')">left</button>
+                <button type="button" id="bind-right" onclick="beginBoardBinding('right')">right</button>
+                <button type="button" id="bind-select" onclick="beginBoardBinding('select')">select</button>
+                <button type="button" id="bind-cancel" onclick="beginBoardBinding('cancel')">cancel</button>
+                <button type="button" id="bind-read" onclick="beginBoardBinding('read')">read</button>
+                <button type="button" onclick="resetBoardKeys()">Restore default keys</button>
+            </details>
+        </details>
+    </section>
+
+    <section id="playtest-checkpoint" class="board-access playtest-checkpoint" aria-labelledby="playtest-checkpoint-title" hidden>
+        <h2 id="playtest-checkpoint-title">Occupied-square conflict · playtest pause</h2>
+        <p id="playtest-checkpoint-prompt">Your move is legal. This occupied square starts Fog combat. Choose whether to resolve it with the current Fog rules, enter a different coordinate move, or cancel this move.</p>
+        <div class="checkpoint-actions">
+            <button type="button" id="playtest-resolve-current">Resolve with current Fog combat rules</button>
+            <label for="playtest-choice">Or enter a different move</label>
+            <input type="text" id="playtest-choice" inputmode="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="e.g., b2b4">
+            <button type="button" id="playtest-run-choice">Run this move</button>
+            <button type="button" id="playtest-dismiss">Cancel this move</button>
+            <button type="button" id="playtest-export" disabled>Export review record</button>
+        </div>
+        <p id="playtest-checkpoint-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="playtest-record-note">This opt-in preview pause only appears with <code>?playtest=1</code>. It records your choice and an outcome only if that information was already visible. The current Fog build uses HP combat; cards and dice are not wired into this mode. Records stay in this browser until you export them.</p>
+    </section>
+
+    <details class="board-access" id="audio-settings">
+        <summary>Audio and spoken feedback</summary>
+        <p>Audio is off by default. Speech uses only voices reported by your browser as installed locally. No microphone or model service is used. Keep spoken feedback off when using a screen reader to avoid duplicate speech. Preferences reset on refresh.</p>
+        <button type="button" id="spoken-toggle" aria-pressed="false" onclick="toggleSpokenFeedback()">Spoken feedback</button>
+        <button type="button" onclick="speakGameMessage('DUET local voice test. White pawn on e two.')">Test voice</button>
+        <button type="button" onclick="speakGameMessage(AudioSettings.lastMessage)">Repeat last message</button>
+        <button type="button" onclick="stopSpokenFeedback()">Stop speech</button>
+        <p><label for="local-voice">Installed local voice</label>
+            <select id="local-voice" onchange="AudioSettings.voiceURI=this.value"></select>
+            <button type="button" onclick="refreshLocalVoices()">Refresh voices</button></p>
+        <p><label for="cueVolume">Cue volume <output id="cueVolume-value" for="cueVolume">50%</output></label>
+            <input id="cueVolume" type="range" min="0" max="1" step="0.05" value="0.5" oninput="setAudioPreference('cueVolume',this.value)"></p>
+        <p><label for="speechVolume">Speech volume <output id="speechVolume-value" for="speechVolume">70%</output></label>
+            <input id="speechVolume" type="range" min="0" max="1" step="0.05" value="0.7" oninput="setAudioPreference('speechVolume',this.value)"></p>
+        <p><label for="rate">Speech speed <output id="rate-value" for="rate">1×</output></label>
+            <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1" oninput="setAudioPreference('rate',this.value)"></p>
+        <button type="button" onclick="testCueTone()">Test tone</button>
+        <p>The Audio Cue button controls the continuous proximity tone. Test tone plays a short sample independently. Speech input remains under Speak Move; it recognizes coordinate commands and never submits a move on its own.</p>
+        <p id="audio-status" role="status" aria-live="polite">Expand and choose Refresh voices to check local speech availability.</p>
+    </details>
 
     <div class="sr-only">
         <h3>Game Log (Visual History)</h3>
@@ -583,8 +660,24 @@
 
     let audioEnabled = false;
     let audioCtx, osc, gainNode;
+    const AudioSettings = { cueVolume: 0.5, speechVolume: 0.7, rate: 1, spoken: false, voiceURI: '', lastMessage: '' };
 
     let selectedSquare = null;
+    const defaultBoardKeys = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', select: 'Enter', cancel: 'Escape', read: 'r' };
+    let boardKeys = { ...defaultBoardKeys };
+    let pendingBoardKey = null;
+    let boardCursor = 'e2';
+    let displayedCoachColor = null;
+    const PixieCoaching = { players: { w: { enabled: false, count: 0, seen: [], pendingTip: null }, b: { enabled: false, count: 0, seen: [], pendingTip: null } } };
+    const PlaytestCheckpoint = {
+        enabled: /(?:^|[?&])playtest=1(?:&|$)/.test(window.location?.search || ''),
+        pending: null,
+        records: [],
+    };
+    try {
+        const savedCheckpointRecords = JSON.parse(localStorage.getItem('duet-playtest-checkpoint-records') || '[]');
+        if (Array.isArray(savedCheckpointRecords)) PlaytestCheckpoint.records = savedCheckpointRecords;
+    } catch (_) { /* Playtest recording remains available in memory if local storage is blocked. */ }
 
     function enterRealm(mode = 'local') {
         if (SpectatorConfig.enabled) stopSpectatorMode();
@@ -711,15 +804,33 @@
     }
 
     function showPassOverlay(color) {
+        if (displayedCoachColor) {
+            document.getElementById('pixie-tip').hidden = true;
+            document.getElementById('pixie-tip-live').textContent = '';
+            displayedCoachColor = null;
+        }
         const overlay = document.getElementById('pass-overlay');
         const nameEl = document.getElementById('pass-overlay-name');
         if (nameEl) nameEl.innerText = (color === 'w' ? "White's" : "Black's") + " turn";
-        if (overlay) overlay.classList.remove('hidden');
+        if (overlay) {
+            overlay.classList.remove('hidden');
+            overlay.setAttribute('aria-hidden', 'false');
+            lockGameControls(true);
+            if (gainNode && audioCtx) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            document.getElementById('pass-overlay-btn').focus();
+        }
     }
 
     function dismissPassOverlay() {
         const overlay = document.getElementById('pass-overlay');
-        if (overlay) overlay.classList.add('hidden');
+        if (fogHandoffLocked()) {
+            lockGameControls(false);
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+        }
+        document.getElementById('board-access').open = true;
         const color = GameState.turn;
         const prev = previousVisible[color];
         const now = visionMaps[color];
@@ -734,21 +845,33 @@
         previousVisible[color] = new Set(now);
         renderVisualBoard(createSnapshot());
         updateTurnMeta();
+        updateAudio(createSnapshot());
+        showPendingPixieTip(color);
         maybeTriggerAI();
+        document.getElementById('board-navigator').focus();
     }
 
     function handleSquareClick(sq) {
-        if (isAIControlled(GameState.turn)) return;
+        if (PlaytestCheckpoint.pending || fogHandoffLocked() || GameState.gameOver || isAIControlled(GameState.turn)) return;
         const cmdInput = document.getElementById('cmd');
         if (!selectedSquare) {
             selectedSquare = sq;
             cmdInput.value = sq;
+            const coords = parseSquare(sq);
+            const piece = coords ? GameState.board[coords.r][coords.c] : null;
+            if (piece && piece.color === GameState.turn) {
+                const targets = computeLegalTargetsForDisplay(sq);
+                announce(`${sq} selected. Known legal destinations: ${targets.length ? targets.join(', ') : 'none'}.`);
+            } else {
+                announce(`${sq} selected.`);
+            }
             renderVisualBoard(createSnapshot());
             return;
         }
         if (selectedSquare === sq) {
             selectedSquare = null;
             cmdInput.value = '';
+            announce('Selection cancelled.');
             renderVisualBoard(createSnapshot());
             return;
         }
@@ -788,6 +911,21 @@
         GameState.gameOver = false;
         GameState.turnNumber = 1;
         selectedSquare = null;
+        boardCursor = 'e2';
+        displayedCoachColor = null;
+        PlaytestCheckpoint.pending = null;
+        document.getElementById('playtest-checkpoint').hidden = true;
+        PixieCoaching.players = { w: { enabled: false, count: 0, seen: [], pendingTip: null }, b: { enabled: false, count: 0, seen: [], pendingTip: null } };
+        document.getElementById('pixie-coach-white').checked = false;
+        document.getElementById('pixie-coach-black').checked = false;
+        document.getElementById('pixie-tip').hidden = true;
+        document.getElementById('pixie-tip-live').textContent = '';
+        lockGameControls(false);
+        const passOverlay = document.getElementById('pass-overlay');
+        if (passOverlay) {
+            passOverlay.classList.add('hidden');
+            passOverlay.setAttribute('aria-hidden', 'true');
+        }
 
         document.getElementById('log').innerText = '';
         document.getElementById('history-log').innerHTML = '';
@@ -826,6 +964,7 @@
 
     function announce(msg) {
         document.getElementById('sr-status').innerText = msg;
+        speakGameMessage(msg);
         document.getElementById('log').innerText += msg + '\n';
         document.getElementById('log').scrollTop = document.getElementById('log').scrollHeight;
 
@@ -847,7 +986,7 @@
         const status = document.getElementById('play-mode-status');
         if (!status) return;
         const side = GameState.turn === 'w' ? 'White' : 'Black';
-        status.innerText = GameState.gameOver ? 'Game over. Return home to start a new game.'
+        status.innerText = GameState.gameOver ? 'Game over. Choose New game to play again.'
             : SpectatorConfig.enabled ? `Watching computer players. ${side} to move.`
             : isAIControlled(GameState.turn) ? `${side} computer is thinking. Please wait.`
             : isAIControlled('b') ? 'Your turn. You play White; the computer plays Black.'
@@ -861,8 +1000,16 @@
     }
 
     function processCommand() {
+        if (PlaytestCheckpoint.pending) {
+            document.getElementById('playtest-checkpoint-status').textContent = 'Choose a response or close the playtest checkpoint before continuing.';
+            return;
+        }
+        if (fogHandoffLocked()) {
+            announce('Wait for the current player to reveal their view before entering a command.');
+            return;
+        }
         if (GameState.gameOver) {
-            announce("Game over. Refresh page to restart.");
+            announce("Game over. Choose New game to restart.");
             return;
         }
         if (isAIControlled(GameState.turn)) {
@@ -888,6 +1035,14 @@
     }
 
     function querySquare(sq) {
+        if (PlaytestCheckpoint.pending) {
+            document.getElementById('playtest-checkpoint-status').textContent = 'Choose a response or close the playtest checkpoint before querying another square.';
+            return;
+        }
+        if (fogHandoffLocked()) {
+            announce('Wait for the current player to reveal their view before querying a square.');
+            return;
+        }
         let coords = parseSquare(sq);
         if (!coords) { announce("Invalid square."); return; }
 
@@ -910,13 +1065,21 @@
         }
     }
 
-    function submitPlayerIntent(intent) {
+    function submitPlayerIntent(intent, options = {}) {
+        if (PlaytestCheckpoint.pending) return;
+        if (fogHandoffLocked()) {
+            announce('Wait for the current player to reveal their view before moving.');
+            return;
+        }
         const validation = onValidateIntent(intent);
         if (!validation.valid) {
             announce(validation.reason);
             return;
         }
 
+        if (!options.skipPlaytestCheckpoint && maybeOpenFogPlaytestCheckpoint(intent, validation)) return;
+
+        const moverColor = GameState.turn;
         if (FogMode.enabled && validation.target && validation.target.type !== 'd') {
             resolveFogCombat(validation);
         } else {
@@ -925,6 +1088,7 @@
             onResolveSystems(captureResult);
         }
         onCheckEndState();
+        coachAfterValidatedMove(intent.from + intent.to, moverColor, validation);
 
         advanceTurn();
         if (FogMode.enabled) refreshFogState();
@@ -1196,86 +1360,523 @@
                 } else if (!isValidMove(piece, from, to)) {
                     continue;
                 }
-                targets.push(squareName(r, c));
+                const targetName = squareName(r, c);
+                if (!FogMode.enabled || moveKnowledgeVisible(from, to, piece.type)) targets.push(targetName);
             }
         }
         return targets;
     }
 
-    function toggleAudio() {
-        audioEnabled = !audioEnabled;
-        document.getElementById('audio-btn').innerText = audioEnabled ? "Mute Audio Cue" : "Toggle Audio Cue";
+    function moveKnowledgeVisible(from, to, pieceType) {
+        if (fogStateFor(GameState.turn, to.r, to.c) !== 'visible') return false;
+        if (pieceType === 'n' || pieceType === 'k' || pieceType === 'd') return true;
+        const dr = Math.sign(to.r - from.r);
+        const dc = Math.sign(to.c - from.c);
+        let r = from.r + dr;
+        let c = from.c + dc;
+        while (r !== to.r || c !== to.c) {
+            if (fogStateFor(GameState.turn, r, c) !== 'visible') return false;
+            r += dr;
+            c += dc;
+        }
+        return true;
+    }
 
-        if (audioEnabled) {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                osc = audioCtx.createOscillator();
-                gainNode = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.value = 200;
-                gainNode.gain.value = 0;
-                osc.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-                osc.start();
-            } else {
-                audioCtx.resume();
-            }
-            announce("Audio cues enabled.");
-            updateAudio(createSnapshot());
+    function setAudioStatus(message) {
+        const status = document.getElementById('audio-status');
+        if (status) status.textContent = message;
+    }
+
+    function localVoices() {
+        try { return window.speechSynthesis ? window.speechSynthesis.getVoices().filter(voice => voice.localService === true) : []; }
+        catch (_) { return []; }
+    }
+
+    function refreshLocalVoices() {
+        const select = document.getElementById('local-voice');
+        if (!select) return;
+        select.innerHTML = '';
+        const voices = localVoices();
+        voices.forEach(voice => {
+            const option = document.createElement('option');
+            option.value = voice.voiceURI;
+            option.textContent = voice.name + ' (' + voice.lang + ')';
+            select.appendChild(option);
+        });
+        if (!voices.some(voice => voice.voiceURI === AudioSettings.voiceURI)) AudioSettings.voiceURI = voices[0] ? voices[0].voiceURI : '';
+        select.value = AudioSettings.voiceURI;
+        if (!voices.length) {
+            AudioSettings.spoken = false;
+            document.getElementById('spoken-toggle').setAttribute('aria-pressed', 'false');
+            setAudioStatus('No installed local voice is available. Screen-reader announcements and tone controls remain available.');
         } else {
-            if (audioCtx) audioCtx.suspend();
-            announce("Audio cues disabled.");
+            setAudioStatus(voices.length + ' local voice(s) available. Spoken feedback is optional; keep it off when using a screen reader to avoid duplicate speech.');
         }
     }
 
-    function updateAudio(snapshot) {
-        if (!audioEnabled || !audioCtx) return;
+    function speakGameMessage(message) {
+        AudioSettings.lastMessage = String(message || '');
+        if (!AudioSettings.spoken || !AudioSettings.lastMessage) return;
+        const voice = localVoices().find(item => item.voiceURI === AudioSettings.voiceURI);
+        if (!voice || !window.SpeechSynthesisUtterance) {
+            AudioSettings.spoken = false;
+            document.getElementById('spoken-toggle').setAttribute('aria-pressed', 'false');
+            setAudioStatus('Local speech unavailable. Use your screen reader or text feedback.');
+            return;
+        }
+        try {
+            const utterance = new window.SpeechSynthesisUtterance(AudioSettings.lastMessage);
+            utterance.voice = voice;
+            utterance.lang = voice.lang;
+            utterance.volume = AudioSettings.speechVolume;
+            utterance.rate = AudioSettings.rate;
+            utterance.onerror = () => setAudioStatus('Speech could not finish. Text feedback remains available; try Test voice.');
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        } catch (_) { setAudioStatus('Speech unavailable. Text feedback remains available.'); }
+    }
 
-        let enemyColor = snapshot.turn === 'w' ? 'b' : 'w';
-        let myDeath = null, enemyRebirth = null;
+    function toggleSpokenFeedback() {
+        if (AudioSettings.spoken) {
+            AudioSettings.spoken = false;
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+        } else {
+            refreshLocalVoices();
+            if (!localVoices().length || !window.SpeechSynthesisUtterance) return;
+            AudioSettings.spoken = true;
+        }
+        document.getElementById('spoken-toggle').setAttribute('aria-pressed', String(AudioSettings.spoken));
+        setAudioStatus('Spoken feedback ' + (AudioSettings.spoken ? 'on.' : 'off.'));
+        if (AudioSettings.spoken) speakGameMessage('Spoken feedback enabled. Moves and square queries will be read aloud.');
+    }
+
+    function stopSpokenFeedback() {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        setAudioStatus('Current speech stopped.');
+    }
+
+    function setAudioPreference(name, value) {
+        if (!['cueVolume', 'speechVolume', 'rate'].includes(name) || !Number.isFinite(Number(value))) return;
+        const bounds = name === 'rate' ? [0.5, 2] : [0, 1];
+        AudioSettings[name] = Math.min(bounds[1], Math.max(bounds[0], Number(value)));
+        document.getElementById(name + '-value').textContent = name === 'rate' ? AudioSettings[name] + '×' : Math.round(AudioSettings[name] * 100) + '%';
+        if (name === 'cueVolume' && audioEnabled) updateAudio(createSnapshot());
+    }
+
+    function ensureCueContext() {
+        if (!audioCtx) {
+            const AudioContextType = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextType) throw new Error('Web Audio unavailable');
+            audioCtx = new AudioContextType();
+        }
+        if (audioCtx.state === 'suspended') {
+            const resumed = audioCtx.resume();
+            if (resumed && resumed.catch) resumed.catch(() => setAudioStatus('Audio could not resume. Tap Test tone to try again.'));
+        }
+        return audioCtx;
+    }
+
+    function toggleAudio() {
+        const button = document.getElementById('audio-btn');
+        try {
+            if (audioEnabled) {
+                audioEnabled = false;
+                if (gainNode) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            } else {
+                ensureCueContext();
+                if (!osc) {
+                    osc = audioCtx.createOscillator();
+                    gainNode = audioCtx.createGain();
+                    osc.type = 'sine';
+                    gainNode.gain.value = 0;
+                    osc.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    osc.start();
+                }
+                audioEnabled = true;
+                updateAudio(createSnapshot());
+            }
+            button.innerText = audioEnabled ? 'Mute Audio Cue' : 'Toggle Audio Cue';
+            button.setAttribute('aria-pressed', String(audioEnabled));
+            announce('Audio cues ' + (audioEnabled ? 'enabled.' : 'disabled.'));
+        } catch (_) {
+            audioEnabled = false;
+            button.setAttribute('aria-pressed', 'false');
+            setAudioStatus('Audio unavailable in this browser. Text and screen-reader feedback remain available.');
+        }
+    }
+
+    function testCueTone() {
+        try {
+            const context = ensureCueContext();
+            const tone = context.createOscillator();
+            const level = context.createGain();
+            tone.frequency.value = 440;
+            level.gain.setValueAtTime(0, context.currentTime);
+            level.gain.linearRampToValueAtTime(0.12 * AudioSettings.cueVolume, context.currentTime + 0.03);
+            level.gain.linearRampToValueAtTime(0, context.currentTime + 0.35);
+            tone.connect(level);
+            level.connect(context.destination);
+            tone.start();
+            tone.stop(context.currentTime + 0.4);
+            tone.onended = () => { tone.disconnect(); level.disconnect(); };
+            setAudioStatus('Short test tone requested. Check device volume and output if you cannot hear it.');
+        } catch (_) { setAudioStatus('Test tone unavailable. Text feedback remains available.'); }
+    }
+
+    function updateAudio(snapshot) {
+        if (!audioEnabled || !audioCtx || !gainNode || !osc) return;
+        const enemyColor = snapshot.turn === 'w' ? 'b' : 'w';
+        let myDeath = null;
+        let enemyRebirth = null;
         let minDist = 999;
 
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
-                let p = snapshot.board[r][c];
-                if (!p) continue;
-                if (p.color === snapshot.turn && p.type === 'd') myDeath = { r, c };
-                if (p.color === enemyColor && p.type === 'rb') enemyRebirth = { r, c };
+                const piece = snapshot.board[r][c];
+                if (piece?.color === snapshot.turn && piece.type === 'd') myDeath = { r, c };
+                if (piece?.color === enemyColor && piece.type === 'rb') {
+                    if (!FogMode.enabled || fogStateFor(snapshot.turn, r, c) === 'visible') enemyRebirth = { r, c };
+                }
             }
         }
-
+        if (FogMode.enabled && !enemyRebirth) {
+            Object.entries(lastKnownSnapshot[snapshot.turn]).forEach(([key, piece]) => {
+                if (piece?.color === enemyColor && piece.type === 'rb') {
+                    const [r, c] = key.split(',').map(Number);
+                    if (fogStateFor(snapshot.turn, r, c) === 'stale') enemyRebirth = { r, c };
+                }
+            });
+        }
         if (!enemyRebirth) {
             gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
             return;
         }
-
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
-                let p = snapshot.board[r][c];
-                if (p && p.color === snapshot.turn) {
-                    let dx = Math.abs(c - enemyRebirth.c);
-                    let dy = Math.abs(r - enemyRebirth.r);
-                    let dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < minDist) {
-                        minDist = dist;
-                        if (myDeath) {
-                            let sdx = Math.abs(c - myDeath.c);
-                            let sdy = Math.abs(r - myDeath.r);
-                            if (sdx <= 1 && sdy <= 1) {
-                                minDist += 10;
-                            }
-                        }
-                    }
+                const piece = snapshot.board[r][c];
+                if (!piece || piece.color !== snapshot.turn) continue;
+                const dist = Math.hypot(c - enemyRebirth.c, r - enemyRebirth.r);
+                if (dist < minDist) {
+                    minDist = dist;
+                    if (myDeath && Math.abs(c - myDeath.c) <= 1 && Math.abs(r - myDeath.r) <= 1) minDist += 10;
                 }
             }
         }
-
-        let normalizedDist = Math.min(minDist, 11.3);
-        let freq = 200 + (11.3 - normalizedDist) * 80;
-        let vol = Math.max(0, 0.15 - (normalizedDist / 11.3) * 0.15);
-
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        const normalizedDist = Math.min(minDist, 11.3);
+        osc.frequency.setValueAtTime(200 + (11.3 - normalizedDist) * 80, audioCtx.currentTime);
+        const vol = Math.max(0, 0.15 - (normalizedDist / 11.3) * 0.15) * AudioSettings.cueVolume;
         gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+    }
+
+    function coachingPlayer(color) {
+        return PixieCoaching.players[color];
+    }
+
+    function coachingPlayerName(color) {
+        return color === 'w' ? 'White' : 'Black';
+    }
+
+    function setPixieCoaching(color, enabled) {
+        if (!['w', 'b'].includes(color)) return;
+        const player = coachingPlayer(color);
+        player.enabled = Boolean(enabled);
+        if (!enabled) player.pendingTip = null;
+        document.getElementById(color === 'w' ? 'pixie-coach-white' : 'pixie-coach-black').checked = Boolean(enabled);
+        if (!enabled && displayedCoachColor === color) {
+            document.getElementById('pixie-tip').hidden = true;
+            document.getElementById('pixie-tip-live').textContent = '';
+            displayedCoachColor = null;
+        }
+    }
+
+    function stopPixieCoaching() {
+        const color = displayedCoachColor || GameState.turn;
+        setPixieCoaching(color, false);
+        document.getElementById('pixie-tip').hidden = true;
+        document.getElementById('pixie-tip-live').textContent = 'PIXIE coaching stopped for ' + coachingPlayerName(color) + '.';
+        displayedCoachColor = null;
+    }
+
+    function showPendingPixieTip(color) {
+        const player = coachingPlayer(color);
+        if (!player.enabled || !player.pendingTip || GameState.turn !== color) return;
+        document.getElementById('pixie-tip-count').textContent = String(player.count);
+        document.getElementById('pixie-tip-text').textContent = player.pendingTip;
+        document.getElementById('pixie-tip').hidden = false;
+        displayedCoachColor = color;
+        document.getElementById('pixie-tip-live').textContent = 'PIXIE tip ' + player.count + ' of 3 for ' + coachingPlayerName(color) + '. ' + player.pendingTip;
+        player.pendingTip = null;
+    }
+
+    function coachAfterValidatedMove(move, color, validation) {
+        const player = coachingPlayer(color);
+        if (!player.enabled || player.count >= 3 || !window.PIXIE_OPENING_COACHING) return;
+        const opening = window.PIXIE_OPENING_COACHING[move];
+        if (!opening || player.seen.includes(opening.id)) return;
+        if (!validation?.valid) return;
+
+        player.count += 1;
+        player.seen.push(opening.id);
+        const fogGuidance = FogMode.enabled
+            ? ' Terrain and elevation shape vision and combat. PIXIE uses only this opening move, never hidden board information.'
+            : '';
+        player.pendingTip = opening.tip + fogGuidance + ' These are connections to consider, not claims of an optimal DUET strategy.';
+        if (!FogMode.enabled) showPendingPixieTip(color);
+    }
+
+    function boardFeedback(message) {
+        document.getElementById('board-input-status').textContent = message;
+    }
+
+    function showBoardKeys() {
+        Object.entries(boardKeys).forEach(([action, key]) => {
+            document.getElementById('bind-' + action).textContent = action + ': ' + (key === ' ' ? 'Space' : key);
+        });
+    }
+
+    function beginBoardBinding(action) {
+        if (!Object.hasOwn(boardKeys, action)) return;
+        pendingBoardKey = action;
+        boardFeedback('Press a key for ' + action + '. Escape cancels. Tab remains available for navigation.');
+    }
+
+    function resetBoardKeys() {
+        pendingBoardKey = null;
+        boardKeys = { ...defaultBoardKeys };
+        showBoardKeys();
+        boardFeedback('Default keys restored.');
+    }
+
+    function captureBoardBinding(event) {
+        if (!pendingBoardKey) return;
+        if (event.key === 'Tab') {
+            pendingBoardKey = null;
+            boardFeedback('Remapping cancelled.');
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === 'Escape') {
+            pendingBoardKey = null;
+            boardFeedback('Remapping cancelled.');
+            return;
+        }
+        if (event.ctrlKey || event.metaKey || event.altKey || ['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) {
+            boardFeedback('Choose a key without a modifier.');
+            return;
+        }
+        const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        if (Object.entries(boardKeys).some(([action, current]) => action !== pendingBoardKey && current === key)) {
+            boardFeedback('That key is already assigned. Choose another key.');
+            return;
+        }
+        boardKeys[pendingBoardKey] = key;
+        pendingBoardKey = null;
+        showBoardKeys();
+        boardFeedback('Key assigned for this page session.');
+    }
+
+    function fogHandoffLocked() {
+        const overlay = document.getElementById('pass-overlay');
+        return FogMode.enabled && overlay && !overlay.classList.contains('hidden');
+    }
+
+    function boardInput(event) {
+        if (PlaytestCheckpoint.pending || pendingBoardKey || event.ctrlKey || event.metaKey || event.altKey || fogHandoffLocked()) return;
+        const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        const action = Object.keys(boardKeys).find(name => boardKeys[name] === key);
+        if (!action) return;
+        event.preventDefault();
+        if (event.repeat && ['select', 'cancel'].includes(action)) return;
+
+        let { r, c } = parseSquare(boardCursor);
+        if (action === 'cancel') {
+            selectedSquare = null;
+            document.getElementById('cmd').value = '';
+            renderVisualBoard(createSnapshot());
+            boardFeedback('Selection cancelled. ' + boardCursor + '.');
+        } else if (action === 'select') {
+            if (GameState.gameOver || isAIControlled(GameState.turn)) {
+                boardFeedback('Wait for your turn, or start a new game if this match has ended.');
+                return;
+            }
+            const piece = GameState.board[r][c];
+            if (!selectedSquare) {
+                if (!piece || piece.color !== GameState.turn) {
+                    boardFeedback('Choose a piece belonging to the side whose turn it is.');
+                    return;
+                }
+                handleSquareClick(boardCursor);
+                boardFeedback(boardCursor + ' selected. Move to a target square and select again.');
+            } else {
+                const from = selectedSquare;
+                handleSquareClick(boardCursor);
+                boardFeedback(from === boardCursor ? 'Selection cancelled.' : 'Move submitted from ' + from + ' to ' + boardCursor + '. Check the game announcement for the result.');
+            }
+        } else if (action === 'read') {
+            querySquare(boardCursor);
+        } else {
+            if (action === 'up') r = Math.max(0, r - 1);
+            if (action === 'down') r = Math.min(7, r + 1);
+            if (action === 'left') c = Math.max(0, c - 1);
+            if (action === 'right') c = Math.min(7, c + 1);
+            boardCursor = squareName(r, c);
+            renderVisualBoard(createSnapshot());
+            querySquare(boardCursor);
+            boardFeedback('Cursor: ' + boardCursor + (selectedSquare ? '; selected ' + selectedSquare : '') + '.');
+        }
+    }
+
+    function lockGameControls(locked) {
+        ['game-area', 'visual-board', 'board-access', 'sidebar', 'pixie-onboarding', 'audio-settings', 'command-controls', 'legend'].forEach(id => {
+            const element = document.getElementById(id);
+            if (!element) return;
+            element.inert = locked;
+            if (id === 'pixie-onboarding') element.setAttribute('aria-hidden', String(locked));
+        });
+    }
+
+    function localCoachingHelp(message) {
+        if (!/^(?:pixie[,\s:-]*)?stop(?:\s+coaching)?[.!]?$/i.test(message)
+            && !/\b(stop|disable|turn off|no more)\b.*\b(coach|coaching|tips?)\b|\b(coach|coaching|tips?)\b.*\b(stop|disable|turn off)\b/i.test(message)) return false;
+        stopPixieCoaching();
+        document.getElementById('agent-status').textContent = 'PIXIE coaching is off for ' + coachingPlayerName(GameState.turn) + '.';
+        return true;
+    }
+
+    function maybeOpenFogPlaytestCheckpoint(intent, validation) {
+        if (!PlaytestCheckpoint.enabled || !FogMode.enabled || !validation || !validation.valid
+            || !validation.target || validation.target.type === 'd') return false;
+        if (fogStateFor(GameState.turn, validation.to.r, validation.to.c) !== 'visible') return false;
+
+        PlaytestCheckpoint.pending = {
+            attemptedMove: intent.from + intent.to,
+            color: GameState.turn,
+            intent: { ...intent },
+            targetSquare: validation.toStr,
+        };
+        lockGameControls(true);
+        const panel = document.getElementById('playtest-checkpoint');
+        panel.hidden = false;
+        document.getElementById('playtest-checkpoint-title').textContent = 'Occupied-square conflict · playtest pause';
+        document.getElementById('playtest-checkpoint-prompt').textContent = 'Your move is legal. This occupied square starts Fog combat. Choose whether to resolve it with the current Fog rules, enter a different coordinate move, or cancel this move.';
+        document.getElementById('playtest-choice').value = '';
+        document.getElementById('playtest-checkpoint-status').textContent = 'Paused before combat at ' + validation.toStr + '. No game state has changed. Cards and dice are not part of the current Fog combat implementation.';
+        document.getElementById('playtest-resolve-current').focus();
+        return true;
+    }
+
+    function recordPlaytestChoice(pending, choice, outcomeVisible, canceled = false) {
+        const accepted = !canceled && (GameState.turn !== pending.color || GameState.gameOver);
+        const record = {
+            checkpoint: 'fog-occupied-square-combat',
+            mode: 'Fog',
+            attemptedMove: pending.attemptedMove,
+            playerChoice: choice,
+            accepted: outcomeVisible ? accepted : null,
+            result: outcomeVisible && !canceled ? document.getElementById('sr-status').innerText : null,
+            outcomeWithheld: !outcomeVisible,
+        };
+        PlaytestCheckpoint.records.push(record);
+        try { localStorage.setItem('duet-playtest-checkpoint-records', JSON.stringify(PlaytestCheckpoint.records)); }
+        catch (_) { /* Export remains available for this page session. */ }
+        document.getElementById('playtest-checkpoint').hidden = false;
+        document.getElementById('playtest-checkpoint-title').textContent = 'Playtest choice recorded';
+        document.getElementById('playtest-checkpoint-prompt').textContent = choice === 'resolve-current-fog-combat'
+            ? 'The existing Fog combat rule was run. The preview did not apply a card or dice rule.'
+            : choice === 'cancel-move'
+                ? 'The move was canceled; no combat was run and the turn did not advance.'
+                : 'Your chosen coordinate move was run through normal DUET validation and rules.';
+        const outcomeMessage = canceled ? 'Move canceled. ' : !outcomeVisible
+            ? 'Move submitted. Its result is omitted because the destination was not visible before the move. '
+            : accepted ? 'Choice accepted. ' : 'Choice did not advance the turn. ';
+        document.getElementById('playtest-checkpoint-status').textContent = outcomeMessage + 'Record ' + PlaytestCheckpoint.records.length + ' is saved in this browser; export it to share for repository review.';
+        document.getElementById('playtest-export').disabled = false;
+    }
+
+    function runPlaytestChoice() {
+        const pending = PlaytestCheckpoint.pending;
+        if (!pending) return;
+        const choice = document.getElementById('playtest-choice').value.trim().toLowerCase();
+        if (!/^[a-h][1-8][a-h][1-8]$/.test(choice)) {
+            document.getElementById('playtest-checkpoint-status').textContent = 'Enter a four-character coordinate move, such as b2b4.';
+            document.getElementById('playtest-choice').focus();
+            return;
+        }
+
+        PlaytestCheckpoint.pending = null;
+        const choiceTarget = parseSquare(choice.slice(2));
+        const choiceTargetKnowledge = FogMode.enabled && choiceTarget
+            ? fogStateFor(GameState.turn, choiceTarget.r, choiceTarget.c)
+            : 'visible';
+        document.getElementById('playtest-checkpoint').hidden = true;
+        lockGameControls(false);
+        document.getElementById('cmd').value = '';
+        submitPlayerIntent({ type: 'MOVE', from: choice.slice(0, 2), to: choice.slice(2) }, { skipPlaytestCheckpoint: true });
+        const outcomeVisible = !FogMode.enabled || choiceTargetKnowledge === 'visible';
+        recordPlaytestChoice(pending, choice, outcomeVisible);
+    }
+
+    function resolvePlaytestConflict() {
+        const pending = PlaytestCheckpoint.pending;
+        if (!pending) return;
+        PlaytestCheckpoint.pending = null;
+        document.getElementById('playtest-checkpoint').hidden = true;
+        lockGameControls(false);
+        document.getElementById('cmd').value = '';
+        submitPlayerIntent(pending.intent, { skipPlaytestCheckpoint: true });
+        recordPlaytestChoice(pending, 'resolve-current-fog-combat', true);
+    }
+
+    function dismissPlaytestCheckpoint() {
+        const pending = PlaytestCheckpoint.pending;
+        if (!pending) return;
+        PlaytestCheckpoint.pending = null;
+        document.getElementById('playtest-checkpoint').hidden = true;
+        lockGameControls(false);
+        recordPlaytestChoice(pending, 'cancel-move', true, true);
+        document.getElementById('cmd').focus();
+    }
+
+    function exportPlaytestRecords() {
+        const payload = JSON.stringify({ schemaVersion: 1, records: PlaytestCheckpoint.records }, null, 2);
+        try {
+            const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'duet-playtest-choices.json';
+            link.click();
+            URL.revokeObjectURL(url);
+            document.getElementById('playtest-checkpoint-status').textContent = 'Review record exported. It contains the checkpoint, your chosen move and only an outcome that was visible before the move.';
+        } catch (_) {
+            document.getElementById('playtest-checkpoint-status').textContent = 'Export is unavailable in this browser. The anonymous record remains saved in this browser.';
+        }
+    }
+
+    document.getElementById('board-navigator').addEventListener('keydown', boardInput);
+    document.getElementById('board-navigator').addEventListener('focus', () => querySquare(boardCursor));
+    document.getElementById('board-key-settings').addEventListener('keydown', captureBoardBinding, true);
+    document.getElementById('pixie-coach-white').addEventListener('change', event => setPixieCoaching('w', event.target.checked));
+    document.getElementById('pixie-coach-black').addEventListener('change', event => setPixieCoaching('b', event.target.checked));
+    document.getElementById('playtest-run-choice').addEventListener('click', runPlaytestChoice);
+    document.getElementById('playtest-resolve-current').addEventListener('click', resolvePlaytestConflict);
+    document.getElementById('playtest-dismiss').addEventListener('click', dismissPlaytestCheckpoint);
+    document.getElementById('playtest-export').addEventListener('click', exportPlaytestRecords);
+    document.getElementById('playtest-export').disabled = PlaytestCheckpoint.records.length === 0;
+    document.getElementById('playtest-choice').addEventListener('keydown', event => {
+        if (event.key === 'Enter') { event.preventDefault(); runPlaytestChoice(); }
+        if (event.key === 'Escape') { event.preventDefault(); dismissPlaytestCheckpoint(); }
+    });
+    document.getElementById('pass-overlay-btn').addEventListener('keydown', event => {
+        if (event.key === 'Tab') {
+            event.preventDefault();
+            document.getElementById('pass-overlay-btn').focus();
+        }
+    });
+    showBoardKeys();
+    if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
+        window.speechSynthesis.addEventListener('voiceschanged', refreshLocalVoices);
     }
 
     function parseSquare(sq) {
@@ -1313,7 +1914,8 @@
 
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
-                if (snapshot.board[r][c] && snapshot.board[r][c].color === enemyColor && snapshot.board[r][c].type === 'rb') enemyRebirth = { r, c };
+                if (snapshot.board[r][c] && snapshot.board[r][c].color === enemyColor && snapshot.board[r][c].type === 'rb'
+                    && (!FogMode.enabled || fogStateFor(snapshot.turn, r, c) === 'visible')) enemyRebirth = { r, c };
                 if (snapshot.board[r][c] && snapshot.board[r][c].color === snapshot.turn && snapshot.board[r][c].type === 'd') myDeath = { r, c };
             }
         }
@@ -1344,12 +1946,13 @@
                 div.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
                 div.dataset.square = sq;
                 div.addEventListener('click', () => handleSquareClick(sq));
+                if (sq === boardCursor) div.classList.add('keyboard-cursor');
 
                 if (selectedSquare === sq) {
                     div.classList.add('selected');
                 }
 
-                if (enemyRebirth) {
+                if (enemyRebirth && (!FogMode.enabled || fogStateFor(snapshot.turn, r, c) === 'visible')) {
                     let dx = Math.abs(c - enemyRebirth.c);
                     let dy = Math.abs(r - enemyRebirth.r);
                     if (dx <= 1 && dy <= 1 && !(dx === 0 && dy === 0)) {
@@ -1405,6 +2008,7 @@
                 }
 
                 if (fogState === 'visible' && legalTargets.includes(sq)) {
+                    div.classList.add('legal-target');
                     const dot = document.createElement('div');
                     dot.className = 'legal-dot';
                     div.appendChild(dot);
@@ -1415,9 +2019,35 @@
         }
     }
 
+    function publicSnapshot() {
+        const snapshot = createSnapshot();
+        if (!FogMode.enabled) return snapshot;
+        if (fogHandoffLocked()) {
+            snapshot.board = snapshot.board.map(row => row.map(() => null));
+            snapshot.visibility = { visible: {}, explored: {} };
+            snapshot.elevation = null;
+            snapshot.handoff = true;
+            return snapshot;
+        }
+        const visible = Object.create(null);
+        const explored = Object.create(null);
+        snapshot.board = snapshot.board.map((row, r) => row.map((piece, c) => {
+            const state = fogStateFor(GameState.turn, r, c);
+            const key = squareName(r, c);
+            visible[key] = state === 'visible';
+            explored[key] = state !== 'unexplored';
+            if (state === 'visible') return piece;
+            if (state === 'stale') return lastKnownSnapshot[GameState.turn][r + ',' + c];
+            return null;
+        }));
+        snapshot.visibility = { visible, explored };
+        snapshot.elevation = elevationGrid.map(row => [...row]);
+        return snapshot;
+    }
+
     window.Duet = {
         getState() {
-            return createSnapshot();
+            return publicSnapshot();
         },
         move(from, to) {
             return submitPlayerIntent({ type: 'MOVE', from, to });
@@ -1425,9 +2055,20 @@
         query(square) {
             const coords = parseSquare(square);
             if (!coords) return { ok: false, reason: 'Invalid square.' };
-            const piece = GameState.board[coords.r][coords.c];
-            if (!piece) return { ok: true, square, piece: null };
-            return { ok: true, square, piece: { ...piece } };
+            if (fogHandoffLocked()) return { ok: false, square, knowledge: 'handoff', piece: null };
+            const knowledge = FogMode.enabled ? fogStateFor(GameState.turn, coords.r, coords.c) : 'visible';
+            const piece = knowledge === 'visible'
+                ? GameState.board[coords.r][coords.c]
+                : knowledge === 'stale'
+                    ? lastKnownSnapshot[GameState.turn][coords.r + ',' + coords.c]
+                    : null;
+            return {
+                ok: true,
+                square,
+                knowledge,
+                elevation: FogMode.enabled ? elevationGrid[coords.r][coords.c] : null,
+                piece: piece ? { ...piece } : null,
+            };
         },
         reset() {
             initGame();
@@ -1880,6 +2521,10 @@ async function sendAgentMessage() {
     const message = input.value.trim();
     if (!message) return;
 
+    if (localCoachingHelp(message)) {
+        input.value = '';
+        return;
+    }
     statusEl.textContent = 'Finding DUET help...';
     input.value = '';
 
@@ -2450,6 +3095,7 @@ const SiteNavigation = (() => {
     }
     return {showPlay, selectPlayPage, showLobby};
 })();
+    if (new URLSearchParams(window.location.search).get('play') === 'local') enterRealm('local');
 </script>
 </body>
 </html>

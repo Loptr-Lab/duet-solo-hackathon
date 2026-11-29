@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "public/**"
+      - "package.json"
       - "duet-review.html"
       - "review-site/**"
       - "site/**"
@@ -15,6 +16,7 @@ on:
       - "scripts/build-weaver-site.py"
       - "scripts/build-browser-recovery.py"
       - "test/browserRecovery.test.js"
+      - "test/localOnboarding.test.js"
       - "scripts/build-pages.py"
       - "test/pagesBuild.test.js"
       - ".github/workflows/deploy-pages.yml"
@@ -40,12 +42,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build and verify browser recovery
+      - name: Build and verify integrated game
         run: |
-          python3 scripts/build-browser-recovery.py
-          python3 scripts/build-weaver-site.py
+          npm run build:pages
           node --test test/browserRecovery.test.js
-          python3 scripts/build-pages.py
           node --test test/pagesBuild.test.js
 
       - name: Configure GitHub Pages
