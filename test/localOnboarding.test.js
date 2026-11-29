@@ -111,6 +111,7 @@ test('Fog playtest checkpoint pauses before legal occupied-square combat and run
   assert.equal(game.run('GameState.turn'), 'b', 'the existing Fog combat rule runs and advances the turn');
   assert.equal(game.run('GameState.turnNumber'), before + 1);
   assert.equal(game.run('GameState.board[3][4].type'), 'r', 'existing combat damage is applied');
+  assert.match(game.run('PlaytestCheckpoint.records[0].result'), /Rook (?:attacks|defeats) Pawn on e5/i, 'the shared note captures the visible combat outcome');
   assert.deepEqual(Array.from(game.run('PlaytestCheckpoint.records')).map(record => ({
     checkpoint: record.checkpoint,
     attemptedMove: record.attemptedMove,
