@@ -184,3 +184,29 @@ PLAYWRIGHT_MODULE=/path/to/playwright CHROMIUM_PATH=/path/to/chromium DUET_TEST_
 ```
 
 The external browser tool adds no runtime dependency. Rhapsody's existing `play/tests/browser.cjs` remains its reproducible check. Neither browser script impersonates a physical device or mutates game state to reach the ending. Independent participants and actual iPad Safari, MouthPad, VOX and VoiceOver remain separate gates. Lead-search results belong only in the paired PR review handoff, not this public test surface.
+
+## Integrated accessibility and PIXIE preview — November 29, 2026
+
+Review branch: [`feat/duet-integrated-coaching-fog-routing`](https://github.com/Loptr-Lab/duet-solo-hackathon/tree/feat/duet-integrated-coaching-fog-routing). Draft PR: [#121](https://github.com/Loptr-Lab/duet-solo-hackathon/pull/121). The preview is a Vercel deployment of the branch's shared static `_site` build. This is branch evidence, not a production release; #69, #70 and #97 remain open.
+
+### Observed browser results
+
+A cloud Chrome browser exercised the Vercel preview on November 29. The browser version and physical device/OS were not available to record. Two local Classic matches completed from the primary game: one by clicking board squares and one by keyboard-only board navigation. Both followed the 34-ply tested line and ended with the game log announcing “Black's Rebirth has lost control. White wins.” These were automated browser actions, not two independent players or human accessibility acceptance.
+
+The primary game's accessibility tree exposed board navigation instructions, square queries, typed commands, turn changes and the game log. Observed checks included an occupied-square query (`e2 has White Pawn`), a rejected illegal move, Escape cancellation, and rejection of a duplicate remapped key. The end-of-game log and winner were readable in the browser accessibility tree. This is browser accessibility-tree evidence; no screen reader was connected.
+
+PIXIE coaching was off by default for both players. After a legal `e2e4`, White received the locally authored King’s Pawn tip; after a legal `e7e5`, independently opted-in Black received its reply tip. The tip explained the traditional connection without claiming DUET optimality. The “I'll take it from here” action hid the tip and disabled the player whose tip was shown. The three-tip cap, de-duplication, stop phrase, undo/recovery/reconnection limits, and new-match reset were not exhaustively tested in this browser run.
+
+Fog Mode started in the same primary game. An out-of-vision `d8` query returned “unexplored. You have no information on it.” The tested handoff sequence showed a private view reveal after each move. Nine legal plies through opening and combat were made; the run did not reach game over and is **partial**, not a completed Fog match. After White's Rebirth defeated the pawn on f7 and advanced, h5 correctly reported last-known White Rebirth data with a staleness warning. This matched the move log and was not a defect. Fog victory, long-match hidden-information leakage, coaching limits in Fog, recovery/reconnection and audio privacy need more playtesting.
+
+The audio settings disclose local-only voice behavior, separate cue and speech settings, and report that no installed local voice is available in this browser. No spoken narration was heard or accepted. Do not treat visible controls as proof of speech output or of screen-reader compatibility.
+
+### Route and build evidence
+
+On the ready Vercel preview, actual HTTP requests returned 200 for `/`, `/?play=local`, `/style.css`, `/pixie-coaching.js`, `/images/IMG_3383.png`, `/break/`, `/break/duet/`, `/break/duet/review.html`, `/break/duet/project-info.html`, and legacy `/break/duet/play/`. The legacy play URL returns a compatibility redirect to the integrated local game. The same routes, including generated legacy alias, returned 200 from the locally assembled Pages `_site` build. Production spot checks returned 200 for the existing home/game and navigation/assets, including `/break/duet/`; production does not yet serve this branch's `/pixie-coaching.js` (404), as expected before merge/deployment. No production service or remote gameplay boundary was changed.
+
+Build checks: `npm run build:pages`, `npm run check`, and the three focused route/onboarding/Pages tests passed (8 tests). The full `npm test` run had 31 passing tests and one test file failed to load because this checkout lacked the existing `socket.io` package; no dependencies were installed or added. The existing simulated remote create/join/full-match regression passed within that run, but a separate physical-client or deployed-service multiplayer acceptance run was not performed. The Vercel build first failed while auto-detecting the Express app; setting `framework` to `null` made it serve the existing static output correctly.
+
+### Acceptance still pending
+
+No iPad Safari, VoiceOver, MouthPad, VOX, Fire TV VoiceView, or independent human tester was available. Mobile/iPad/desktop responsive widths, 200% text scaling, touch-target size, contrast/focus in physical use, and reduced-motion behavior were not manually accepted. Spoken narration and physical audio were not tested. Complete Fog match, the full coaching-limit/recovery matrix, and a separate deployed remote multiplayer regression remain outstanding. Keep existing human gates #69 (qualified game/accessibility review), #70 (full-match/device acceptance), and #97 (human keyboard/screen-reader evidence) open.
