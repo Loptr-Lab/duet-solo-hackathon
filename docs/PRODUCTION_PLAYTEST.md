@@ -210,3 +210,9 @@ Build checks: `npm run build:pages`, `npm run check`, and the three focused rout
 ### Acceptance still pending
 
 No iPad Safari, VoiceOver, MouthPad, VOX, Fire TV VoiceView, or independent human tester was available. Mobile/iPad/desktop responsive widths, 200% text scaling, touch-target size, contrast/focus in physical use, and reduced-motion behavior were not manually accepted. Spoken narration and physical audio were not tested. Complete Fog match, the full coaching-limit/recovery matrix, and a separate deployed remote multiplayer regression remain outstanding. Keep existing human gates #69 (qualified game/accessibility review), #70 (full-match/device acceptance), and #97 (human keyboard/screen-reader evidence) open.
+
+### Tactical conflict choice checkpoint — preview only
+
+The opt-in `?playtest=1` preview now pauses before a legal Fog move onto a visible enemy-occupied square. The player can resolve the conflict using the current Fog combat rule, enter and run another coordinate move through normal validation, or cancel without changing the board. The anonymous record stays in local browser storage until exported; the preview has no upload path. Checkpoint automation tests pass, but no human-submitted choice has been received or added to this record.
+
+This is a paced playtest interaction, not a new combat system. The current Fog implementation resolves occupied-square attacks through per-piece HP and attack damage, with elevation affecting damage. Cards/dice are not wired into this two-player mode; `docs/design/dueling-systems.md` marks card conflict arbitration as open and places the card stage later in the progression. The Federation Commander / Federation & Empire references inform the turn-based tactical pacing only; no rules have been copied. Keep external rules review #69 and human/device gates #70 and #97 open.

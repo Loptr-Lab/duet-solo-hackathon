@@ -23,6 +23,7 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     const gameSitemap = fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8');
     const breakSitemap = fs.readFileSync(path.join(site, 'break', 'sitemap.xml'), 'utf8');
     const signIn = fs.readFileSync(path.join(site, 'signin.html'), 'utf8');
+    const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
 
     assert.match(game, /<link rel="canonical" href="https:\/\/duet\.loptrlab\.com\/">/);
     assert.match(game, /Play locally · two players/);
@@ -50,6 +51,8 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.ok(fs.existsSync(path.join(site, 'images', 'IMG_3383.png')));
     assert.match(game, /PIXIE does not receive your AT Protocol identity/);
     assert.match(game, /DUET_MULTIPLAYER_ORIGIN = 'https:\/\/duet-multiplayer-production\.up\.railway\.app'/);
+    assert.equal(vercel.framework, null, 'Vercel must serve the shared static build instead of Express');
+    assert.equal(vercel.outputDirectory, '_site');
     assert.doesNotMatch(game, /id="project-info"/);
     assert.match(game, /href="https:\/\/duet\.loptrlab\.com\/break\/duet\/review\.html"/);
     assert.doesNotMatch(game, /Break This Build 2027/);

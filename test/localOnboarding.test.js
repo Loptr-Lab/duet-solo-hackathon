@@ -12,8 +12,14 @@ function browserGame() {
   const elements = new Map();
   const timers = [];
   function element() {
+    const classes = new Set();
     return { innerText: '', innerHTML: '', value: '', children: [], attributes: {}, dataset: {},
-      style: { setProperty() {} }, classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+      style: { setProperty() {} }, classList: {
+        add(...names) { names.forEach(name => classes.add(name)); },
+        remove(...names) { names.forEach(name => classes.delete(name)); },
+        toggle(name, force) { if (force === undefined ? !classes.has(name) : force) classes.add(name); else classes.delete(name); return classes.has(name); },
+        contains(name) { return classes.has(name); },
+      },
       appendChild(child) { this.children.push(child); }, addEventListener() {}, focus() {},
       setAttribute(key, value) { this.attributes[key] = value; },
     };
@@ -86,4 +92,64 @@ test('PIXIE can be stopped from its displayed card and new matches reset indepen
   game.run("setPixieCoaching('b', true); initGame()");
   assert.equal(game.run("PixieCoaching.players.b.enabled"), false);
   assert.equal(game.run("PixieCoaching.players.w.count"), 0);
+});
+
+test('Fog playtest checkpoint pauses before legal occupied-square combat and runs the existing rule on choice', () => {
+  const game = browserGame();
+  game.run("enterRealm('local'); toggleFogMode(); dismissPassOverlay(); PlaytestCheckpoint.enabled = true");
+  game.run("GameState.board[4][4] = {type:'r',color:'w',hp:28,maxHp:28}; GameState.board[3][4] = {type:'p',color:'b',hp:10,maxHp:10}; refreshFogState()");
+  const before = game.run('GameState.turnNumber');
+
+  game.run("submitPlayerIntent({type:'MOVE',from:'e4',to:'e5'})");
+  assert.ok(game.run('PlaytestCheckpoint.pending'), 'legal occupied-square attack pauses for a choice');
+  assert.equal(game.get('playtest-checkpoint').hidden, false);
+  assert.equal(game.run('GameState.turnNumber'), before, 'the pause happens before turn advancement');
+  assert.equal(game.run('GameState.board[3][4].hp'), 10, 'combat has not resolved before player choice');
+  assert.match(game.get('playtest-checkpoint-prompt').textContent, /occupied square starts Fog combat/);
+
+  game.run('resolvePlaytestConflict()');
+  assert.equal(game.run('GameState.turn'), 'b', 'the existing Fog combat rule runs and advances the turn');
+  assert.equal(game.run('GameState.turnNumber'), before + 1);
+  assert.equal(game.run('GameState.board[3][4].type'), 'r', 'existing combat damage is applied');
+  assert.deepEqual(Array.from(game.run('PlaytestCheckpoint.records')).map(record => ({
+    checkpoint: record.checkpoint,
+    attemptedMove: record.attemptedMove,
+    playerChoice: record.playerChoice,
+    accepted: record.accepted,
+  })), [{
+    checkpoint: 'fog-occupied-square-combat',
+    attemptedMove: 'e4e5',
+    playerChoice: 'resolve-current-fog-combat',
+    accepted: true,
+  }]);
+  assert.equal(game.get('playtest-export').disabled, false);
+});
+
+test('Fog checkpoint is opt-in, offers an alternate move, and validates the selected move normally', () => {
+  const game = browserGame();
+  game.run("enterRealm('local'); toggleFogMode(); dismissPassOverlay()");
+  game.run("GameState.board[4][4] = {type:'r',color:'w',hp:28,maxHp:28}; GameState.board[3][4] = {type:'p',color:'b',hp:10,maxHp:10}; refreshFogState(); submitPlayerIntent({type:'MOVE',from:'e4',to:'e5'})");
+  assert.equal(game.run('PlaytestCheckpoint.pending'), null, 'ordinary play does not show test prompts');
+
+  game.run("initGame(); dismissPassOverlay(); PlaytestCheckpoint.enabled = true; GameState.board[4][4] = {type:'r',color:'w',hp:28,maxHp:28}; GameState.board[3][4] = {type:'p',color:'b',hp:10,maxHp:10}; refreshFogState(); submitPlayerIntent({type:'MOVE',from:'e4',to:'e5'})");
+  game.get('playtest-choice').value = 'b2b4';
+  game.run('runPlaytestChoice()');
+  assert.equal(game.run('GameState.turn'), 'b', 'the alternate legal move runs normally');
+  assert.equal(game.run('GameState.board[3][4].hp'), 10, 'the original conflict is left unresolved');
+  assert.equal(game.run("PlaytestCheckpoint.records[0].playerChoice"), 'b2b4');
+  assert.equal(game.run("PlaytestCheckpoint.records[0].accepted"), true);
+});
+
+test('Fog checkpoint cancellation leaves game state unchanged and export contains no combat result', () => {
+  const game = browserGame();
+  game.run("enterRealm('local'); toggleFogMode(); dismissPassOverlay(); PlaytestCheckpoint.enabled = true");
+  game.run("GameState.board[4][4] = {type:'r',color:'w',hp:28,maxHp:28}; GameState.board[3][4] = {type:'p',color:'b',hp:10,maxHp:10}; refreshFogState(); submitPlayerIntent({type:'MOVE',from:'e4',to:'e5'})");
+  const before = game.run('GameState.turnNumber');
+  game.run('dismissPlaytestCheckpoint()');
+  assert.equal(game.run('GameState.turnNumber'), before);
+  assert.equal(game.run('GameState.board[3][4].hp'), 10);
+  const record = game.run('PlaytestCheckpoint.records[0]');
+  assert.equal(record.playerChoice, 'cancel-move');
+  assert.equal(record.accepted, false);
+  assert.equal(record.result, null, 'canceled combat produces no game outcome');
 });

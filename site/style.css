@@ -1242,6 +1242,13 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 :where(html.duet-game) .pixie-tip{margin-top:16px;padding:16px;border:1px solid #d4a853;border-left:4px solid #d4a853;background:#111}
 :where(html.duet-game) .pixie-tip p{margin:8px 0 14px}
 :where(html.duet-game) .pixie-tip button{min-height:48px;margin:4px 8px 4px 0}
+:where(html.duet-game) .playtest-checkpoint{border:2px solid #fff;background:#101010;color:#fff}
+:where(html.duet-game) .playtest-checkpoint :is(input,button){min-height:48px;max-width:100%;font:inherit}
+:where(html.duet-game) .playtest-checkpoint input{width:min(100%,24rem);padding:10px 12px;background:#080808;color:#fff;border:2px solid #c2c2c2}
+:where(html.duet-game) .playtest-checkpoint button{margin:6px 8px 6px 0;padding:10px 14px;border:2px solid #c2c2c2;background:#080808;color:#fff;cursor:pointer}
+:where(html.duet-game) .playtest-checkpoint button:disabled{opacity:.65;cursor:not-allowed}
+:where(html.duet-game) .checkpoint-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;justify-items:start}
+:where(html.duet-game) .playtest-record-note{font-size:.95em;color:#e0e0e0}
 :where(html.duet-game) #audio-settings :is(input,select){min-height:44px;max-width:100%}
 :where(html.duet-game) #audio-settings input[type=range]{width:min(100%,420px);vertical-align:middle}
 :where(html.duet-game) #pass-overlay[role=dialog]{max-width:min(42rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto}

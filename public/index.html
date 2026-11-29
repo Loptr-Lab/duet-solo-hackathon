@@ -310,6 +310,21 @@
         <p id="pixie-tip-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
     </section>
 
+    <section id="playtest-checkpoint" class="board-access playtest-checkpoint" aria-labelledby="playtest-checkpoint-title" hidden>
+        <h2 id="playtest-checkpoint-title">Occupied-square conflict · playtest pause</h2>
+        <p id="playtest-checkpoint-prompt">Your move is legal. This occupied square starts Fog combat. Choose whether to resolve it with the current Fog rules, enter a different coordinate move, or cancel this move.</p>
+        <div class="checkpoint-actions">
+            <button type="button" id="playtest-resolve-current">Resolve with current Fog combat rules</button>
+            <label for="playtest-choice">Or enter a different move</label>
+            <input type="text" id="playtest-choice" inputmode="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="e.g., b2b4">
+            <button type="button" id="playtest-run-choice">Run this move</button>
+            <button type="button" id="playtest-dismiss">Cancel this move</button>
+            <button type="button" id="playtest-export" disabled>Export review record</button>
+        </div>
+        <p id="playtest-checkpoint-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="playtest-record-note">This opt-in preview pause only appears with <code>?playtest=1</code>. It records your choice and an outcome only if that information was already visible. The current Fog build uses HP combat; cards and dice are not wired into this mode. Records stay in this browser until you export them.</p>
+    </section>
+
     <details class="board-access" id="audio-settings">
         <summary>Audio and spoken feedback</summary>
         <p>Audio is off by default. Speech uses only voices reported by your browser as installed locally. No microphone or model service is used. Keep spoken feedback off when using a screen reader to avoid duplicate speech. Preferences reset on refresh.</p>
@@ -651,6 +666,15 @@
     let boardCursor = 'e2';
     let displayedCoachColor = null;
     const PixieCoaching = { players: { w: { enabled: false, count: 0, seen: [], pendingTip: null }, b: { enabled: false, count: 0, seen: [], pendingTip: null } } };
+    const PlaytestCheckpoint = {
+        enabled: /(?:^|[?&])playtest=1(?:&|$)/.test(window.location?.search || ''),
+        pending: null,
+        records: [],
+    };
+    try {
+        const savedCheckpointRecords = JSON.parse(localStorage.getItem('duet-playtest-checkpoint-records') || '[]');
+        if (Array.isArray(savedCheckpointRecords)) PlaytestCheckpoint.records = savedCheckpointRecords;
+    } catch (_) { /* Playtest recording remains available in memory if local storage is blocked. */ }
 
     function enterRealm(mode = 'local') {
         if (SpectatorConfig.enabled) stopSpectatorMode();
@@ -824,7 +848,7 @@
     }
 
     function handleSquareClick(sq) {
-        if (fogHandoffLocked() || GameState.gameOver || isAIControlled(GameState.turn)) return;
+        if (PlaytestCheckpoint.pending || fogHandoffLocked() || GameState.gameOver || isAIControlled(GameState.turn)) return;
         const cmdInput = document.getElementById('cmd');
         if (!selectedSquare) {
             selectedSquare = sq;
@@ -885,6 +909,8 @@
         selectedSquare = null;
         boardCursor = 'e2';
         displayedCoachColor = null;
+        PlaytestCheckpoint.pending = null;
+        document.getElementById('playtest-checkpoint').hidden = true;
         PixieCoaching.players = { w: { enabled: false, count: 0, seen: [], pendingTip: null }, b: { enabled: false, count: 0, seen: [], pendingTip: null } };
         document.getElementById('pixie-coach-white').checked = false;
         document.getElementById('pixie-coach-black').checked = false;
@@ -970,6 +996,10 @@
     }
 
     function processCommand() {
+        if (PlaytestCheckpoint.pending) {
+            document.getElementById('playtest-checkpoint-status').textContent = 'Choose a response or close the playtest checkpoint before continuing.';
+            return;
+        }
         if (fogHandoffLocked()) {
             announce('Wait for the current player to reveal their view before entering a command.');
             return;
@@ -1001,6 +1031,10 @@
     }
 
     function querySquare(sq) {
+        if (PlaytestCheckpoint.pending) {
+            document.getElementById('playtest-checkpoint-status').textContent = 'Choose a response or close the playtest checkpoint before querying another square.';
+            return;
+        }
         if (fogHandoffLocked()) {
             announce('Wait for the current player to reveal their view before querying a square.');
             return;
@@ -1027,7 +1061,8 @@
         }
     }
 
-    function submitPlayerIntent(intent) {
+    function submitPlayerIntent(intent, options = {}) {
+        if (PlaytestCheckpoint.pending) return;
         if (fogHandoffLocked()) {
             announce('Wait for the current player to reveal their view before moving.');
             return;
@@ -1037,6 +1072,8 @@
             announce(validation.reason);
             return;
         }
+
+        if (!options.skipPlaytestCheckpoint && maybeOpenFogPlaytestCheckpoint(intent, validation)) return;
 
         const moverColor = GameState.turn;
         if (FogMode.enabled && validation.target && validation.target.type !== 'd') {
@@ -1642,7 +1679,7 @@
     }
 
     function boardInput(event) {
-        if (pendingBoardKey || event.ctrlKey || event.metaKey || event.altKey || fogHandoffLocked()) return;
+        if (PlaytestCheckpoint.pending || pendingBoardKey || event.ctrlKey || event.metaKey || event.altKey || fogHandoffLocked()) return;
         const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
         const action = Object.keys(boardKeys).find(name => boardKeys[name] === key);
         if (!action) return;
@@ -1704,11 +1741,129 @@
         return true;
     }
 
+    function maybeOpenFogPlaytestCheckpoint(intent, validation) {
+        if (!PlaytestCheckpoint.enabled || !FogMode.enabled || !validation || !validation.valid
+            || !validation.target || validation.target.type === 'd') return false;
+        if (fogStateFor(GameState.turn, validation.to.r, validation.to.c) !== 'visible') return false;
+
+        PlaytestCheckpoint.pending = {
+            attemptedMove: intent.from + intent.to,
+            color: GameState.turn,
+            intent: { ...intent },
+            targetSquare: validation.toStr,
+        };
+        lockGameControls(true);
+        const panel = document.getElementById('playtest-checkpoint');
+        panel.hidden = false;
+        document.getElementById('playtest-checkpoint-title').textContent = 'Occupied-square conflict · playtest pause';
+        document.getElementById('playtest-checkpoint-prompt').textContent = 'Your move is legal. This occupied square starts Fog combat. Choose whether to resolve it with the current Fog rules, enter a different coordinate move, or cancel this move.';
+        document.getElementById('playtest-choice').value = '';
+        document.getElementById('playtest-checkpoint-status').textContent = 'Paused before combat at ' + validation.toStr + '. No game state has changed. Cards and dice are not part of the current Fog combat implementation.';
+        document.getElementById('playtest-resolve-current').focus();
+        return true;
+    }
+
+    function recordPlaytestChoice(pending, choice, outcomeVisible, canceled = false) {
+        const accepted = !canceled && (GameState.turn !== pending.color || GameState.gameOver);
+        const record = {
+            checkpoint: 'fog-occupied-square-combat',
+            mode: 'Fog',
+            attemptedMove: pending.attemptedMove,
+            playerChoice: choice,
+            accepted: outcomeVisible ? accepted : null,
+            result: outcomeVisible && !canceled ? document.getElementById('sr-status').innerText : null,
+            outcomeWithheld: !outcomeVisible,
+        };
+        PlaytestCheckpoint.records.push(record);
+        try { localStorage.setItem('duet-playtest-checkpoint-records', JSON.stringify(PlaytestCheckpoint.records)); }
+        catch (_) { /* Export remains available for this page session. */ }
+        document.getElementById('playtest-checkpoint').hidden = false;
+        document.getElementById('playtest-checkpoint-title').textContent = 'Playtest choice recorded';
+        document.getElementById('playtest-checkpoint-prompt').textContent = choice === 'resolve-current-fog-combat'
+            ? 'The existing Fog combat rule was run. The preview did not apply a card or dice rule.'
+            : choice === 'cancel-move'
+                ? 'The move was canceled; no combat was run and the turn did not advance.'
+                : 'Your chosen coordinate move was run through normal DUET validation and rules.';
+        const outcomeMessage = canceled ? 'Move canceled. ' : !outcomeVisible
+            ? 'Move submitted. Its result is omitted because the destination was not visible before the move. '
+            : accepted ? 'Choice accepted. ' : 'Choice did not advance the turn. ';
+        document.getElementById('playtest-checkpoint-status').textContent = outcomeMessage + 'Record ' + PlaytestCheckpoint.records.length + ' is saved in this browser; export it to share for repository review.';
+        document.getElementById('playtest-export').disabled = false;
+    }
+
+    function runPlaytestChoice() {
+        const pending = PlaytestCheckpoint.pending;
+        if (!pending) return;
+        const choice = document.getElementById('playtest-choice').value.trim().toLowerCase();
+        if (!/^[a-h][1-8][a-h][1-8]$/.test(choice)) {
+            document.getElementById('playtest-checkpoint-status').textContent = 'Enter a four-character coordinate move, such as b2b4.';
+            document.getElementById('playtest-choice').focus();
+            return;
+        }
+
+        PlaytestCheckpoint.pending = null;
+        const choiceTarget = parseSquare(choice.slice(2));
+        const choiceTargetKnowledge = FogMode.enabled && choiceTarget
+            ? fogStateFor(GameState.turn, choiceTarget.r, choiceTarget.c)
+            : 'visible';
+        document.getElementById('playtest-checkpoint').hidden = true;
+        lockGameControls(false);
+        document.getElementById('cmd').value = '';
+        submitPlayerIntent({ type: 'MOVE', from: choice.slice(0, 2), to: choice.slice(2) }, { skipPlaytestCheckpoint: true });
+        const outcomeVisible = !FogMode.enabled || choiceTargetKnowledge === 'visible';
+        recordPlaytestChoice(pending, choice, outcomeVisible);
+    }
+
+    function resolvePlaytestConflict() {
+        const pending = PlaytestCheckpoint.pending;
+        if (!pending) return;
+        PlaytestCheckpoint.pending = null;
+        document.getElementById('playtest-checkpoint').hidden = true;
+        lockGameControls(false);
+        document.getElementById('cmd').value = '';
+        submitPlayerIntent(pending.intent, { skipPlaytestCheckpoint: true });
+        recordPlaytestChoice(pending, 'resolve-current-fog-combat', true);
+    }
+
+    function dismissPlaytestCheckpoint() {
+        const pending = PlaytestCheckpoint.pending;
+        if (!pending) return;
+        PlaytestCheckpoint.pending = null;
+        document.getElementById('playtest-checkpoint').hidden = true;
+        lockGameControls(false);
+        recordPlaytestChoice(pending, 'cancel-move', true, true);
+        document.getElementById('cmd').focus();
+    }
+
+    function exportPlaytestRecords() {
+        const payload = JSON.stringify({ schemaVersion: 1, records: PlaytestCheckpoint.records }, null, 2);
+        try {
+            const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'duet-playtest-choices.json';
+            link.click();
+            URL.revokeObjectURL(url);
+            document.getElementById('playtest-checkpoint-status').textContent = 'Review record exported. It contains the checkpoint, your chosen move and only an outcome that was visible before the move.';
+        } catch (_) {
+            document.getElementById('playtest-checkpoint-status').textContent = 'Export is unavailable in this browser. The anonymous record remains saved in this browser.';
+        }
+    }
+
     document.getElementById('board-navigator').addEventListener('keydown', boardInput);
     document.getElementById('board-navigator').addEventListener('focus', () => querySquare(boardCursor));
     document.getElementById('board-key-settings').addEventListener('keydown', captureBoardBinding, true);
     document.getElementById('pixie-coach-white').addEventListener('change', event => setPixieCoaching('w', event.target.checked));
     document.getElementById('pixie-coach-black').addEventListener('change', event => setPixieCoaching('b', event.target.checked));
+    document.getElementById('playtest-run-choice').addEventListener('click', runPlaytestChoice);
+    document.getElementById('playtest-resolve-current').addEventListener('click', resolvePlaytestConflict);
+    document.getElementById('playtest-dismiss').addEventListener('click', dismissPlaytestCheckpoint);
+    document.getElementById('playtest-export').addEventListener('click', exportPlaytestRecords);
+    document.getElementById('playtest-export').disabled = PlaytestCheckpoint.records.length === 0;
+    document.getElementById('playtest-choice').addEventListener('keydown', event => {
+        if (event.key === 'Enter') { event.preventDefault(); runPlaytestChoice(); }
+        if (event.key === 'Escape') { event.preventDefault(); dismissPlaytestCheckpoint(); }
+    });
     document.getElementById('pass-overlay-btn').addEventListener('keydown', event => {
         if (event.key === 'Tab') {
             event.preventDefault();
