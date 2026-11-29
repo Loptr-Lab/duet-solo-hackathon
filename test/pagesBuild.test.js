@@ -33,6 +33,10 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(game, /Play remotely · create or join a room/);
     assert.match(game, /<h1 id="realm-heading">Enter the Obsidian Realm\.<\/h1>/);
     assert.match(game, /images\/duet-queen-knight\.png/);
+    const shared = fs.readFileSync(path.join(site,'style.css'),'utf8');
+    assert.match(shared,/--duet-reading-size:1\.125rem/);
+    assert.match(shared,/grid-area:sigil; position:relative; inset:auto/);
+    assert.doesNotMatch(game, /<style\b|\sstyle\s*=/i);
     assert.ok(fs.existsSync(path.join(site, 'images', 'duet-queen-knight.png')));
     assert.match(game, /PIXIE does not receive your AT Protocol identity/);
     assert.match(game, /DUET_MULTIPLAYER_ORIGIN = 'https:\/\/duet-multiplayer-production\.up\.railway\.app'/);

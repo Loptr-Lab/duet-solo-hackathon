@@ -844,16 +844,16 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
         :where(html.duet-game) #realm-intro {
             display: grid;
             grid-template-columns: minmax(0, 1.1fr) minmax(230px, .9fr);
-            grid-template-areas: "copy art" "status art" "actions art";
+            grid-template-areas: "copy sigil" "copy art" "status art" "actions art";
             align-items: center;
             column-gap: clamp(24px, 4vw, 48px);
             row-gap: 8px;
             padding: clamp(24px, 4vw, 42px);
-            border-color: #665333;
-            background: radial-gradient(ellipse at 82% 46%, rgba(212,168,83,.055), transparent 48%), var(--black-void);
+            border: 0;
+            background: transparent;
         }
         :where(html.duet-game) #realm-intro .realm-copy { grid-area: copy; min-width: 0; }
-        :where(html.duet-game) #realm-intro .signal { margin-bottom: 16px; padding-right: 72px; }
+        :where(html.duet-game) #realm-intro .signal { margin-bottom: 16px; }
         :where(html.duet-game) #realm-intro h1 {
             margin: 0 0 16px;
             padding-right: 0;
@@ -877,19 +877,15 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
         :where(html.duet-game) #realm-intro .realm-art-frame {
             position: relative;
             width: 100%;
-            aspect-ratio: .84;
-            overflow: hidden;
-            border: 1px solid rgba(225,190,145,.78);
-            background: #090909;
-            box-shadow: 0 12px 38px rgba(0,0,0,.45);
+            overflow: visible;
+            background: transparent;
         }
         :where(html.duet-game) #realm-intro .realm-art-frame img {
             display: block;
-            width: 198%;
-            height: 120%;
-            max-width: none;
-            object-fit: cover;
-            object-position: left top;
+            width: 100%;
+            height: auto;
+            max-width: 100%;
+            object-fit: contain;
         }
         :where(html.duet-game) #realm-intro .realm-art figcaption {
             display: grid;
@@ -897,14 +893,14 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
             gap: 2px;
             padding: 12px 4px 0;
             color: #f1dcc7;
-            font: 600 clamp(.88rem, 1.2vw, 1.05rem)/1.3 Georgia, "Times New Roman", serif;
+            font: 600 var(--duet-reading-size)/1.5 Georgia, "Times New Roman", serif;
             text-align: center;
         }
         :where(html.duet-game) #realm-intro .realm-art figcaption em {
-            color: #c42d38;
+            color: #ef8b91;
             font: italic 600 clamp(1.5rem, 2.6vw, 2.1rem)/1.12 cursive;
         }
-        :where(html.duet-game) #realm-intro .current-state-banner { grid-area: status; max-width: none; width: 100%; margin: 12px 0; }
+        :where(html.duet-game) #realm-intro .current-state-banner { grid-area: status; max-width:none; width:100%; margin:12px 0; padding:12px 0; border:0; background:transparent; }
         :where(html.duet-game) #realm-intro .realm-actions {
             grid-area: actions;
             display: flex;
@@ -936,8 +932,8 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
             padding: 9px 13px;
             border-color: #555;
             color: #c7c7c7;
-            font-size: 11px;
-            letter-spacing: .04em;
+            font-size: var(--duet-reading-size);
+            letter-spacing: .02em;
             text-transform: none;
         }
         :where(html.duet-game) .sign-in-page { max-width: 760px; padding-top: clamp(28px, 6vw, 64px); }
@@ -949,10 +945,8 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
         :where(html.duet-game) .signin-form button { min-height: 48px; }
         :where(html.duet-game) .signin-boundary { padding: 14px 16px; border-left: 3px solid var(--amber-light); background: var(--amber-glow-08); }
         @media (max-width: 760px) {
-            :where(html.duet-game) #realm-intro { grid-template-columns: minmax(0,1fr); grid-template-areas: "copy" "art" "status" "actions"; }
+            :where(html.duet-game) #realm-intro { grid-template-columns: minmax(0,1fr); grid-template-areas: "sigil" "copy" "art" "status" "actions"; }
             :where(html.duet-game) #realm-intro .realm-art { width: min(100%, 390px); justify-self: center; margin: 6px 0 12px; }
-            :where(html.duet-game) #realm-intro .realm-art-frame { aspect-ratio: 1.15; }
-            :where(html.duet-game) #realm-intro .realm-art-frame img { width: 198%; height: 120%; }
         }
         @media (max-width: 600px) {
             :where(html.duet-game) #realm-intro { padding: 24px; }
@@ -1110,8 +1104,8 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
         :where(html.duet-game) .site-nav { max-width:900px; }
         :where(html.duet-game) #front-page { min-height:0; display:block; padding-top:48px; padding-bottom:48px; }
         :where(html.duet-game) #realm-intro { margin:0; padding:40px; }
-        :where(html.duet-game) #realm-intro .sigil { top:32px; right:32px; width:80px; }
-        :where(html.duet-game) #realm-intro .signal { margin-bottom:18px; padding-right:100px; font-size:11px; }
+        :where(html.duet-game) #realm-intro .sigil { grid-area:sigil; position:relative; inset:auto; width:80px; justify-self:end; align-self:start; }
+        :where(html.duet-game) #realm-intro .signal { margin-bottom:18px; font-size:var(--duet-reading-size); }
         :where(html.duet-game) #realm-intro h2 { max-width:none; padding-right:100px; margin-bottom:20px; }
         :where(html.duet-game) #realm-intro .body { max-width:54ch; margin-bottom:28px; opacity:1; }
         :where(html.duet-game) #realm-intro .btn-primary { margin:0 12px 8px 0; min-height:48px; }
@@ -1119,8 +1113,8 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
         @media(max-width:600px) {
             :where(html.duet-game) #front-page { padding-top:24px; padding-bottom:24px; }
             :where(html.duet-game) #realm-intro { padding:24px; }
-            :where(html.duet-game) #realm-intro .sigil { top:24px; right:24px; width:56px; }
-            :where(html.duet-game) #realm-intro h2,:where(html.duet-game) #realm-intro .signal { padding-right:72px; }
+            :where(html.duet-game) #realm-intro .sigil { width:56px; }
+            
             :where(html.duet-game) #realm-intro .btn-primary { display:block; width:100%; margin:0 0 12px; }
         }
         :where(html.duet-game) #realm-intro .splash-involved { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
@@ -1208,9 +1202,14 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 
 /* Reveal playable information through contrast, not decorative brightness.
    Keep Fog visibility rules unchanged. Shared by the official and recovery boards. */
-:where(html.duet-game) {--text-muted:#c2c2c2}
+:where(html.duet-game) {--text-muted:#c2c2c2;--duet-reading-size:1.125rem;--duet-heading-size:1.375rem}
 :where(html.duet-game) .page{max-width:1200px}
-:where(html.duet-game) :is(.body,.quickstart,.tagline,.turn-meta,.panel p,.panel-eyebrow,.history-log,.legend-key,.help-body,.command-bar-field input,.btn-primary,.chip,.board-access p,.board-access summary,.access-route){font-size:1.125rem;line-height:1.5}
+:where(html.duet-game) :is(.body,.quickstart,.tagline,.turn-meta,.panel p,.panel-eyebrow,.history-log,.legend-key,.help-body,.command-bar-field input,.btn-primary,.chip,.board-access p,.board-access summary,.access-route,#legend,#log,.key-label,.site-nav a,.current-state-banner p,.current-state-banner>strong,.signal,.hero-eyebrow,.pass-overlay p,#play-mode-status,#board-input-status,#audio-status,.board-access button,.board-access label,.board-access select,.board-access output,.panel label,.panel input,.panel select,.panel textarea,.panel summary){font-size:var(--duet-reading-size);line-height:1.5}
+:where(html.duet-game) :is(.panel h2,.panel h3,.board-access h2){font-size:var(--duet-heading-size);line-height:1.4}
+:where(html.duet-game) #realm-intro :is(.body,.signal,.current-state-banner p,.current-state-banner>strong,.realm-actions > .btn-primary){font-size:var(--duet-reading-size);line-height:1.5}
+:where(html.duet-game) #realm-intro .crack{display:none}
+:where(html.duet-game) #realm-intro .sigil-entry:focus-visible{outline:3px solid #fff;outline-offset:4px}
+:where(html.duet-game) #realm-intro .sigil-entry polygon:first-child{stroke:#c2c2c2}
 :where(html.duet-game) :is(.btn-primary,.chip){min-height:44px;white-space:normal}
 :where(html.duet-game) .board-row{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start}
 :where(html.duet-game) :is(#visual-board,#remote-board){width:min(100%,640px);max-width:100%;aspect-ratio:1;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));flex:0 1 640px}
