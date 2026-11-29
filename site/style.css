@@ -1250,6 +1250,7 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 :where(html.duet-game) .playtest-checkpoint{border:2px solid #fff;background:#101010;color:#fff}
 :where(html.duet-game) .playtest-checkpoint :is(input,button){min-height:48px;max-width:100%;font:inherit}
 :where(html.duet-game) .playtest-checkpoint input{width:min(100%,24rem);padding:10px 12px;background:#080808;color:#fff;border:2px solid #c2c2c2}
+:where(html.duet-game) .playtest-checkpoint textarea{display:block;width:min(100%,40rem);min-height:6rem;padding:10px 12px;background:#080808;color:#fff;border:2px solid #c2c2c2;font:inherit;resize:vertical}
 :where(html.duet-game) .playtest-checkpoint button{margin:6px 8px 6px 0;padding:10px 14px;border:2px solid #c2c2c2;background:#080808;color:#fff;cursor:pointer}
 :where(html.duet-game) .playtest-checkpoint button:disabled{opacity:.65;cursor:not-allowed}
 :where(html.duet-game) .checkpoint-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;justify-items:start}

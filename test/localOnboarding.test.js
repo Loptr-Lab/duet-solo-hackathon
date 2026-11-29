@@ -111,6 +111,7 @@ test('Fog playtest checkpoint pauses before legal occupied-square combat and run
   assert.equal(game.run('GameState.turn'), 'b', 'the existing Fog combat rule runs and advances the turn');
   assert.equal(game.run('GameState.turnNumber'), before + 1);
   assert.equal(game.run('GameState.board[3][4].type'), 'r', 'existing combat damage is applied');
+  assert.match(game.run('PlaytestCheckpoint.records[0].result'), /Rook (?:attacks|defeats) Pawn on e5/i, 'the shared note captures the visible combat outcome');
   assert.deepEqual(Array.from(game.run('PlaytestCheckpoint.records')).map(record => ({
     checkpoint: record.checkpoint,
     attemptedMove: record.attemptedMove,
@@ -152,4 +153,39 @@ test('Fog checkpoint cancellation leaves game state unchanged and export contain
   assert.equal(record.playerChoice, 'cancel-move');
   assert.equal(record.accepted, false);
   assert.equal(record.result, null, 'canceled combat produces no game outcome');
+});
+
+test('Fog playtester can save an optional strategy note and restart the same mode without resolving combat', () => {
+  const game = browserGame();
+  game.run("enterRealm('local'); toggleFogMode(); dismissPassOverlay(); PlaytestCheckpoint.enabled = true");
+  game.run("GameState.board[4][4] = {type:'r',color:'w',hp:28,maxHp:28}; GameState.board[3][4] = {type:'p',color:'b',hp:10,maxHp:10}; refreshFogState(); submitPlayerIntent({type:'MOVE',from:'e4',to:'e5'})");
+  game.get('playtest-strategy-note').value = 'I was trying to trade pawns and did not expect the attacker to hold position.';
+
+  game.run('savePlaytestNoteAndRestart()');
+
+  assert.equal(game.run('GameState.turnNumber'), 1, 'the game restarts from the initial position');
+  assert.equal(game.run('GameState.turn'), 'w');
+  assert.equal(game.run('FogMode.enabled'), true, 'Fog Mode remains selected');
+  assert.equal(game.run('GameState.board[3][4]'), null, 'the conflict state is not replayed');
+  assert.equal(game.run('PlaytestCheckpoint.pending'), null);
+  const record = game.run('PlaytestCheckpoint.records.at(-1)');
+  assert.equal(record.playerChoice, 'save-note-restart');
+  assert.equal(record.strategyNote, 'I was trying to trade pawns and did not expect the attacker to hold position.');
+  assert.equal(record.restartedSameMode, true);
+  assert.equal(record.result, null, 'restart note does not capture hidden or post-move board state');
+  assert.equal(game.get('playtest-checkpoint').hidden, false, 'review export stays available after the restart');
+  assert.equal(game.get('playtest-record-actions').hidden, false);
+});
+
+test('Fog playtest sharing formats player-reviewed notes without leaking withheld outcomes', () => {
+  const game = browserGame();
+  const withheld = game.run(`formatPlaytestFeedbackRecord({ mode:'Fog', attemptedMove:'e4d5', playerChoice:'resolve-current-fog-combat', strategyNote:'I expected a trade.', outcomeWithheld:true, result:null, restartedSameMode:false })`);
+  assert.match(withheld, /Mode: Fog/);
+  assert.match(withheld, /Move: e4d5/);
+  assert.match(withheld, /Strategy or surprise: I expected a trade\./);
+  assert.match(withheld, /Visible outcome: Omitted/);
+  assert.doesNotMatch(withheld, /hidden piece|opponent piece/i);
+
+  const visible = game.run(`formatPlaytestFeedbackRecord({ mode:'Fog', attemptedMove:'e4d5', playerChoice:'resolve-current-fog-combat', strategyNote:'', outcomeWithheld:false, result:'Visible damage result.' })`);
+  assert.match(visible, /Visible outcome: Visible damage result\./);
 });
