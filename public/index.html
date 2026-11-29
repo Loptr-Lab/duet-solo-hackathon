@@ -316,13 +316,20 @@
     <section id="playtest-checkpoint" class="board-access playtest-checkpoint" aria-labelledby="playtest-checkpoint-title" hidden>
         <h2 id="playtest-checkpoint-title">Occupied-square conflict · playtest pause</h2>
         <p id="playtest-checkpoint-prompt">Your move is legal. This occupied square starts Fog combat. Choose whether to resolve it with the current Fog rules, enter a different coordinate move, or cancel this move.</p>
-        <div class="checkpoint-actions">
+        <div id="playtest-choice-actions" class="checkpoint-actions">
             <button type="button" id="playtest-resolve-current">Resolve with current Fog combat rules</button>
             <label for="playtest-choice">Or enter a different move</label>
             <input type="text" id="playtest-choice" inputmode="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="e.g., b2b4">
             <button type="button" id="playtest-run-choice">Run this move</button>
             <button type="button" id="playtest-dismiss">Cancel this move</button>
+            <label for="playtest-strategy-note">What strategy were you trying, or what surprised you? (optional)</label>
+            <textarea id="playtest-strategy-note" rows="3" maxlength="240" aria-describedby="playtest-strategy-note-help"></textarea>
+            <p id="playtest-strategy-note-help">This shared screen is visible to both players. Keep the note to your own intent and avoid information hidden by Fog.</p>
+            <button type="button" id="playtest-save-restart">Save note and restart this mode</button>
+        </div>
+        <div id="playtest-record-actions" class="checkpoint-actions" hidden>
             <button type="button" id="playtest-export" disabled>Export review record</button>
+            <button type="button" id="playtest-continue">Continue the new game</button>
         </div>
         <p id="playtest-checkpoint-status" role="status" aria-live="polite" aria-atomic="true"></p>
         <p class="playtest-record-note">This opt-in preview pause only appears with <code>?playtest=1</code>. It records your choice and an outcome only if that information was already visible. The current Fog build uses HP combat; cards and dice are not wired into this mode. Records stay in this browser until you export them.</p>
@@ -1760,21 +1767,26 @@
         lockGameControls(true);
         const panel = document.getElementById('playtest-checkpoint');
         panel.hidden = false;
+        document.getElementById('playtest-choice-actions').hidden = false;
+        document.getElementById('playtest-record-actions').hidden = true;
         document.getElementById('playtest-checkpoint-title').textContent = 'Occupied-square conflict · playtest pause';
         document.getElementById('playtest-checkpoint-prompt').textContent = 'Your move is legal. This occupied square starts Fog combat. Choose whether to resolve it with the current Fog rules, enter a different coordinate move, or cancel this move.';
         document.getElementById('playtest-choice').value = '';
+        document.getElementById('playtest-strategy-note').value = '';
         document.getElementById('playtest-checkpoint-status').textContent = 'Paused before combat at ' + validation.toStr + '. No game state has changed. Cards and dice are not part of the current Fog combat implementation.';
         document.getElementById('playtest-resolve-current').focus();
         return true;
     }
 
-    function recordPlaytestChoice(pending, choice, outcomeVisible, canceled = false) {
+    function recordPlaytestChoice(pending, choice, outcomeVisible, canceled = false, strategyNote = '', restarted = false) {
         const accepted = !canceled && (GameState.turn !== pending.color || GameState.gameOver);
         const record = {
             checkpoint: 'fog-occupied-square-combat',
             mode: 'Fog',
             attemptedMove: pending.attemptedMove,
             playerChoice: choice,
+            strategyNote: strategyNote.trim().slice(0, 240),
+            restartedSameMode: restarted,
             accepted: outcomeVisible ? accepted : null,
             result: outcomeVisible && !canceled ? document.getElementById('sr-status').innerText : null,
             outcomeWithheld: !outcomeVisible,
@@ -1783,17 +1795,46 @@
         try { localStorage.setItem('duet-playtest-checkpoint-records', JSON.stringify(PlaytestCheckpoint.records)); }
         catch (_) { /* Export remains available for this page session. */ }
         document.getElementById('playtest-checkpoint').hidden = false;
+        document.getElementById('playtest-choice-actions').hidden = true;
+        document.getElementById('playtest-record-actions').hidden = false;
         document.getElementById('playtest-checkpoint-title').textContent = 'Playtest choice recorded';
         document.getElementById('playtest-checkpoint-prompt').textContent = choice === 'resolve-current-fog-combat'
             ? 'The existing Fog combat rule was run. The preview did not apply a card or dice rule.'
             : choice === 'cancel-move'
                 ? 'The move was canceled; no combat was run and the turn did not advance.'
-                : 'Your chosen coordinate move was run through normal DUET validation and rules.';
-        const outcomeMessage = canceled ? 'Move canceled. ' : !outcomeVisible
+                : choice === 'save-note-restart'
+                    ? 'Your optional strategy note was saved in this browser. A new game has restarted in the same mode.'
+                    : 'Your chosen coordinate move was run through normal DUET validation and rules.';
+        const outcomeMessage = choice === 'save-note-restart' ? 'Move canceled; new game started. '
+            : canceled ? 'Move canceled. ' : !outcomeVisible
             ? 'Move submitted. Its result is omitted because the destination was not visible before the move. '
             : accepted ? 'Choice accepted. ' : 'Choice did not advance the turn. ';
         document.getElementById('playtest-checkpoint-status').textContent = outcomeMessage + 'Record ' + PlaytestCheckpoint.records.length + ' is saved in this browser; export it to share for repository review.';
         document.getElementById('playtest-export').disabled = false;
+    }
+
+    function savePlaytestNoteAndRestart() {
+        const pending = PlaytestCheckpoint.pending;
+        if (!pending) return;
+        const strategyNote = document.getElementById('playtest-strategy-note').value;
+        PlaytestCheckpoint.pending = null;
+        document.getElementById('playtest-checkpoint').hidden = true;
+        lockGameControls(false);
+        recordPlaytestChoice(pending, 'save-note-restart', true, true, strategyNote, true);
+        initGame();
+        document.getElementById('playtest-checkpoint').hidden = false;
+        document.getElementById('playtest-choice-actions').hidden = true;
+        document.getElementById('playtest-record-actions').hidden = false;
+        document.getElementById('playtest-checkpoint-title').textContent = 'Note saved · new game started';
+        document.getElementById('playtest-checkpoint-prompt').textContent = 'The same mode has restarted from its normal starting position. Your note remains in this browser until you export it.';
+        document.getElementById('playtest-checkpoint-status').textContent = 'No combat was run. Continue playing now or export the review record. The Fog handoff remains active.';
+        document.getElementById('playtest-continue').focus();
+    }
+
+    function continueAfterPlaytestRecord() {
+        document.getElementById('playtest-checkpoint').hidden = true;
+        if (fogHandoffLocked()) document.getElementById('pass-overlay-btn').focus();
+        else document.getElementById('cmd').focus();
     }
 
     function runPlaytestChoice() {
@@ -1863,7 +1904,9 @@
     document.getElementById('playtest-run-choice').addEventListener('click', runPlaytestChoice);
     document.getElementById('playtest-resolve-current').addEventListener('click', resolvePlaytestConflict);
     document.getElementById('playtest-dismiss').addEventListener('click', dismissPlaytestCheckpoint);
+    document.getElementById('playtest-save-restart').addEventListener('click', savePlaytestNoteAndRestart);
     document.getElementById('playtest-export').addEventListener('click', exportPlaytestRecords);
+    document.getElementById('playtest-continue').addEventListener('click', continueAfterPlaytestRecord);
     document.getElementById('playtest-export').disabled = PlaytestCheckpoint.records.length === 0;
     document.getElementById('playtest-choice').addEventListener('keydown', event => {
         if (event.key === 'Enter') { event.preventDefault(); runPlaytestChoice(); }
