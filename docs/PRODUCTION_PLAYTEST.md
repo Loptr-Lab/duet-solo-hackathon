@@ -213,6 +213,20 @@ No iPad Safari, VoiceOver, MouthPad, VOX, Fire TV VoiceView, or independent huma
 
 ### Tactical conflict choice checkpoint — preview only
 
-The opt-in `?playtest=1` preview now pauses before a legal Fog move onto a visible enemy-occupied square. The player can resolve the conflict using the current Fog combat rule, enter and run another coordinate move through normal validation, or cancel without changing the board. The anonymous record stays in local browser storage until exported; the preview has no upload path. Checkpoint automation tests pass, but no human-submitted choice has been received or added to this record.
+The opt-in `?playtest=1` preview now pauses before a legal Fog move onto a visible enemy-occupied square. The player can resolve the conflict using the current Fog combat rule, enter and run another coordinate move through normal validation, or cancel without changing the board. The anonymous record stays in the browser until exported; the preview has no upload path. Checkpoint automation tests pass.
+
+**Player choice observed in the preview, November 29, 2026, build `6a162a9045c4ce435da28686a5b744c6a6b28009`:** after `e2e4` and `d7d5`, the player submitted legal `e4d5`, then chose **Resolve with current Fog combat rules**. The preview ran the existing attack: White Pawn attacked the Black Pawn on d5 for 4 damage; the target remained at 6/10 HP, the attacking Pawn held position, and the turn advanced to Black. This entry is transcribed from the observed preview status and game log; it was saved here for review without player identity or hidden-square data. It is one playtest observation, not a rules approval or accessibility acceptance result.
+
+```json
+{
+  "checkpoint": "fog-occupied-square-combat",
+  "mode": "Fog",
+  "attemptedMove": "e4d5",
+  "playerChoice": "resolve-current-fog-combat",
+  "accepted": true,
+  "result": "White Pawn attacks Pawn on d5 for 4 damage (6/10 HP left). Pawn holds position.",
+  "outcomeWithheld": false
+}
+```
 
 This is a paced playtest interaction, not a new combat system. The current Fog implementation resolves occupied-square attacks through per-piece HP and attack damage, with elevation affecting damage. Cards/dice are not wired into this two-player mode; `docs/design/dueling-systems.md` marks card conflict arbitration as open and places the card stage later in the progression. The Federation Commander / Federation & Empire references inform the turn-based tactical pacing only; no rules have been copied. Keep external rules review #69 and human/device gates #70 and #97 open.
