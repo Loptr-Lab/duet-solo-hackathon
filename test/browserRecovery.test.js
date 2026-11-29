@@ -17,7 +17,7 @@ test('primary local game includes accessible Classic and Fog play without extern
   for (const id of ['board-navigator', 'spoken-toggle', 'pixie-onboarding', 'fog-mode-toggle', 'cmd']) {
     assert.match(game, new RegExp(`id="${id}"`));
   }
-  assert.match(game, /function submitPlayerIntent\(intent\)/);
+  assert.match(game, /function submitPlayerIntent\(intent(?:,\s*options = \{\})?\)/);
   assert.match(game, /coachAfterValidatedMove\(intent\.from \+ intent\.to, moverColor, validation\)/);
   assert.match(game, /function fogStateFor\(/);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'public/pixie-coaching.js'), 'utf8'), /fetch\(|https?:\/\//);
