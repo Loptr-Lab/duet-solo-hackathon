@@ -90,6 +90,14 @@ def build() -> None:
         shutil.rmtree(OUT)
     copy_tree(ROOT / "public", OUT)
 
+    # Publish the repository social preview as the versioned game-page image.
+    # Keeping one checked-in source avoids stale duplicate cards.
+    social_preview = ROOT / ".github" / "social-preview.png"
+    published_preview = OUT / "images" / "duet-social-preview-2026-11.png"
+    if not social_preview.is_file() or not published_preview.parent.is_dir():
+        raise SystemExit("The DUET social preview source or publication directory is missing.")
+    shutil.copy2(social_preview, published_preview)
+
     # Project history and review records are published only under /break/.
     game_entry = OUT / "index.html"
     game_html = game_entry.read_text(encoding="utf-8")
