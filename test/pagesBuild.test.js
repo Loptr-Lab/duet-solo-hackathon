@@ -26,10 +26,16 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
 
     assert.match(game, /<link rel="canonical" href="https:\/\/duet\.loptrlab\.com\/">/);
     assert.match(game, /Play locally · two players/);
-    assert.match(game, /href="\/break\/duet\/play\/">Play with keyboard navigation and optional spoken feedback/);
-    const recovery = fs.readFileSync(path.join(site, 'break', 'duet', 'play', 'index.html'), 'utf8');
-    assert.match(recovery, /id="board-navigator"/);
-    assert.match(recovery, /id="spoken-toggle"/);
+    assert.doesNotMatch(game, /Open the existing accessible local Classic build/);
+    assert.doesNotMatch(game, /Play with keyboard navigation and optional spoken feedback/);
+    assert.match(game, /id="board-navigator"/);
+    assert.match(game, /id="spoken-toggle"/);
+    assert.match(game, /id="pixie-onboarding"/);
+    assert.match(game, /id="fog-mode-toggle"/);
+    const playAlias = fs.readFileSync(path.join(site, 'break', 'duet', 'play', 'index.html'), 'utf8');
+    assert.match(playAlias, /\/?play=local/);
+    assert.match(playAlias, /Classic, Fog Mode, keyboard navigation and spoken feedback are part of the same game/);
+    assert.doesNotMatch(playAlias, /id="board-navigator"/);
     assert.match(game, /Play remotely · create or join a room/);
     assert.match(game, /<h1 id="realm-heading">Enter the Obsidian Realm\.<\/h1>/);
     assert.match(game, /images\/IMG_3383\.png/);
