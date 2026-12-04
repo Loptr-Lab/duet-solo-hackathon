@@ -41,10 +41,8 @@ Server/module syntax checks and all 24 existing automated tests passed. Changed
 HTML IDs and inline script syntax were checked. No game rules, service credentials,
 authentication, storage backend or paid services changed.
 
-GitHub Pages can publish the review changes after merge. DUET's Cloud Run service
-requires its existing deployment process and serving-revision verification. A
-merged source change must not be described as a changed live game. No Cloud Run
-rollout was performed in this environment.
+GitHub Pages can publish the review changes after merge. Verify the serving
+revision before reporting a change in live gameplay.
 
 Use the current Companion URL until the guide's `pixie.loptrlab.com` DNS and HTTPS
 are verified. A future domain change is a link update, not a reason to duplicate

@@ -5,8 +5,7 @@
  * Covers match logs, player profiles, and explicitly time-limited anonymous
  * game telemetry/feedback collections used by the current game contract.
  *
- * Cloud Run note: persistence uses Firestore, not the local filesystem.
- * GOOGLE_CLOUD_PROJECT / GCP_PROJECT may override the configured project.
+ * GOOGLE_CLOUD_PROJECT or GCP_PROJECT selects the Firestore project.
  */
 
 const { Firestore, FieldValue } = require('@google-cloud/firestore');
@@ -15,19 +14,19 @@ const MATCH_LOGS_COLLECTION = 'matchLogs';
 const PLAYER_PROFILES_COLLECTION = 'playerProfiles';
 const ANONYMOUS_GAMES_COLLECTION = 'anonymousCompletedGames';
 const ANONYMOUS_FEEDBACK_COLLECTION = 'anonymousGameFeedback';
-const DEFAULT_GCP_PROJECT_ID = 'adept-crossing-106819';
 
 function createPlayerStorage() {
-    let db;
-     try {
-        db = new Firestore({
-            projectId: process.env.GOOGLE_CLOUD_PROJECT ||
-                       process.env.GCP_PROJECT ||
-                       DEFAULT_GCP_PROJECT_ID,
-            databaseId: process.env.FIRESTORE_DATABASE || '(default)',
-        });
+    const projectId = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCP_PROJECT;
+    let db = null;
+    try {
+        if (projectId) {
+            db = new Firestore({
+                projectId,
+                databaseId: process.env.FIRESTORE_DATABASE || '(default)',
+            });
+        }
     } catch (err) {
-       console.error('⚠️ Failed to initialize Firestore client (storage):', err.message);
+        console.error('⚠️ Failed to initialize Firestore client (storage):', err.message);
         db = null;
     }
 

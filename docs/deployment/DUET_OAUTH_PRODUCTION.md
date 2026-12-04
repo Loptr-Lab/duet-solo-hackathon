@@ -2,13 +2,12 @@
 
 ## Current deployment boundary
 
-Cloud Run was discontinued after its trial ended. The DUET player site now runs as
-static GitHub Pages, and its existing Railway `duet-multiplayer` deployment is a
+The DUET player site runs on GitHub Pages. The existing Railway
+`duet-multiplayer` deployment is a
 memory-only multiplayer demo. GitHub Pages cannot host the OAuth routes described
 below. The current Railway service has no attached database or persistent volume,
 so this prior Firestore-backed OAuth configuration is not active or deployable as
-written. Do not provision Cloud Run or treat OAuth as restored from the presence
-of this source code or the `/signin.html` status page.
+written. Verify OAuth on the serving backend before reporting it as available.
 
 The server-side OAuth implementation can be reconsidered on an already-approved
 backend only after durable private state storage, the OAuth signing key, public
@@ -41,8 +40,6 @@ PUBLIC_URL=https://duet.loptrlab.com
 ATPROTO_BASE_URL=https://duet.loptrlab.com
 ```
 
-The former Cloud Run service URL was an infrastructure endpoint. It is discontinued and must not be used as the public OAuth client origin.
-
 ## Required production secrets / configuration
 
 These values are not configured for the current deployment. If a server backend is approved later, keep them in that service's secret manager; do not commit values to GitHub.
@@ -64,16 +61,6 @@ and its public JWKS at:
 The OAuth callback is:
 
 `https://duet.loptrlab.com/auth/atproto/callback`
-
-## Firestore
-
-The prior implementation used the existing Google Cloud project configured for Duet:
-
-```text
-GOOGLE_CLOUD_PROJECT=adept-crossing-106819
-```
-
-The former server identity required Firestore access. The current Railway demo has no attached database or persistent volume. No database credentials belong in the repository.
 
 ## Controlled participation flow
 

@@ -35,25 +35,25 @@
         <span class="status-mark" aria-hidden="true"></span>
         <div>
           <strong id="status-title">ORDINARY INPUT TESTED · PHYSICAL DEVICE CASES BLOCKED</strong>
-          <p>For Break This Build 2027, start with the existing local Classic two-player build. Ordinary pointer and keyboard checks are automated proxies. MouthPad, VOX, physical iPad Safari and VoiceOver each need a separate verified setup and result. Historical cloud and multiplayer records below do not establish current service availability.</p>
+          <p>For Break This Build 2027, start with the existing local Classic two-player build. Ordinary pointer and keyboard checks are automated proxies. MouthPad, VOX, physical iPad Safari and VoiceOver each need a separate verified setup and result. The multiplayer results below describe the build tested on the recorded date.</p>
         </div>
       </div>
       <p class="actions"><a href="./play/">Play DUET · local recovery</a></p>
     </section>
 
-    <section class="panel" id="hands-free-2027" aria-labelledby="hands-free-title"><h2 id="hands-free-title">Break This Build 2027 · Duet hands-free test</h2><p>Goal: start, play, recover, finish. Use the <a href="play/">existing local two-player build</a> for the first repeatable session; remote rooms remain a separate test.</p><p><strong>Ordinary pointer and keyboard — tested:</strong> Linux Chromium 154 automation completed 34-move sessions, mistaken-selection recovery, legal moves, handoff and restart. Held-key repeats did not add a second move. This is neither two independent players nor device acceptance.</p><p><strong>Physical MouthPad — blocked:</strong> device unavailable. Test one-pointer selection, cancellation, legal moves, handoff, finish and restart with the hands-free player.</p><p><strong>Physical VOX — blocked:</strong> device and verified browser key mapping/hold behavior unavailable. Verify mapped selection, confirmation and cancellation keys first, then handoff; test held repeats and fresh duplicate commands separately. Current Augmental documentation describes macOS/iOS dictation, not an established game-key route.</p><p><strong>Ordinary iPad Safari and VoiceOver — blocked:</strong> no physical Apple test setup. Keep their results separate from MouthPad and VOX. Record planned/tested/blocked, exact build, browser, OS, device, input setup and steps with expected/actual results.</p><p><a href="https://break.loptrlab.com/#hands-free-2027">Shared test goal and four cases</a> · <a href="https://github.com/Loptr-Lab/duet-solo-hackathon/blob/review/ren-development-record/docs/PRODUCTION_PLAYTEST.md">Detailed test and evidence record</a></p></section>
+    <section class="panel" id="hands-free-2027" aria-labelledby="hands-free-title"><h2 id="hands-free-title">Break This Build 2027 · Duet hands-free test</h2><p>Goal: start, play, recover, finish. Use the <a href="play/">existing local two-player build</a> for the first repeatable session; remote rooms remain a separate test.</p><p><strong>Ordinary pointer and keyboard — tested:</strong> Linux Chromium 154 automation completed 34-move sessions, mistaken-selection recovery, legal moves, handoff and restart. Held-key repeats did not add a second move. This is neither two independent players nor device acceptance.</p><p><strong>Physical MouthPad — blocked:</strong> device unavailable. Test one-pointer selection, cancellation, legal moves, handoff, finish and restart with the hands-free player.</p><p><strong>Physical VOX — blocked:</strong> device and verified browser key mapping/hold behavior unavailable. Verify mapped selection, confirmation and cancellation keys first, then handoff; test held repeats and fresh duplicate commands separately. Current Augmental documentation describes macOS/iOS dictation, not an established game-key route.</p><p><strong>Ordinary iPad Safari and VoiceOver — blocked:</strong> no physical Apple test setup. Keep their results separate from MouthPad and VOX. Record planned/tested/blocked, exact build, browser, OS, device, input setup and steps with expected/actual results.</p><p><a href="https://break.loptrlab.com/#hands-free-2027">Shared test goal and four cases</a> · <a href="https://github.com/Loptr-Lab/duet-solo-hackathon/blob/main/docs/PRODUCTION_PLAYTEST.md">Detailed test and evidence record</a></p></section>
 <section class="section" id="multiplayer-preparation" aria-labelledby="multiplayer-title">
       <p class="kicker">30 October 2026 · Multiplayer preparation</p>
       <h2 id="multiplayer-title">A temporary multiplayer demo is available for testing.</h2>
-      <p>A separate demo build supports multiple rooms on one server without Google services. Forty-one local automated tests passed, including synchronized play, reconnect and a completed match. Physical-device and independent screen-reader acceptance remain pending.</p>
+      <p>A separate demo build supports multiple rooms in memory on one server. Forty-one local automated tests passed, including synchronized play, reconnect and a completed match. Physical-device and independent screen-reader acceptance remain pending.</p>
       <p>The separate Railway demo passed public automated WebSocket checks for two rooms, reconnect and a completed match. Physical-device testing and actual billing impact remain unverified. The owner authorized this metered trial; no subscription renewal was performed. The local recovery above still supports one-device play. No contest entry has been submitted.</p>
       <p><a href="https://duet-multiplayer-production.up.railway.app">Play multiplayer demo</a> · <a href="https://github.com/Loptr-Lab/duet-solo-hackathon/pull/106">Review the multiplayer build</a> · <a href="https://github.com/Loptr-Lab/duet-solo-hackathon/blob/feat/memory-multiplayer-demo/docs/HANDSHAKE_SUBMISSION_2026-10.md">Submission preparation</a> · <a href="https://github.com/Loptr-Lab/duet-solo-hackathon/issues/70">Hands-on acceptance</a></p>
     </section>
 
     <section class="section" id="why-offline" aria-labelledby="why-title">
-      <p class="kicker">01 · Why the server is offline</p>
-      <h2 id="why-title">The experiment needs an honest evaluation before another deployment.</h2>
-      <p>The shutdown is a pause for evidence and engineering—not a claim that the idea failed or that nobody played. Cloud Run request activity alone cannot tell us how many people played, finished matches, returned, or encountered broken rules.</p>
+      <p class="kicker">01 · Playtest evidence</p>
+      <h2 id="why-title">What still needs verification?</h2>
+      <p>Server request counts cannot tell us how many people played, finished matches, returned, or encountered broken rules.</p>
       <div class="grid">
         <article class="card">
           <h3>Rules and game behavior</h3>
@@ -65,7 +65,7 @@
         </article>
         <article class="card">
           <h3>Infrastructure and rebuild</h3>
-          <p>The Google Cloud trial ended. The next version is being assessed for reliable play without a required AI service. Hosting and gameplay acceptance remain separate work.</p>
+          <p>GitHub Pages serves the player site and Railway hosts the multiplayer demo. AT Protocol sign-in requires separate verification. Player-owned saving is planned.</p>
         </article>
         <article class="card">
           <h3>Evidence before investment</h3>

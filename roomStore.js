@@ -9,16 +9,12 @@
 const { Firestore } = require('@google-cloud/firestore');
 
 const COLLECTION = 'veiled_dominion_rooms';
-const DEFAULT_GCP_PROJECT_ID = 'adept-crossing-106819';
 
 function createFirestoreRoomStore() {
-    let db;
+    const projectId = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCP_PROJECT;
+    let db = null;
     try {
-        db = new Firestore({
-            projectId: process.env.GOOGLE_CLOUD_PROJECT ||
-                       process.env.GCP_PROJECT ||
-                       DEFAULT_GCP_PROJECT_ID,
-        });
+        if (projectId) db = new Firestore({ projectId });
     } catch (err) {
         console.error('⚠️ Failed to initialize Firestore client:', err.message);
         db = null;
@@ -72,7 +68,7 @@ function createFirestoreRoomStore() {
             } catch (err) {
                 console.error('Firestore permission check failed:', err.message);
                 if (err.code === 7 || /PERMISSION_DENIED/.test(err.message || '')) {
-                    console.error('Check that the Cloud Run service account has the roles/datastore.user role on the configured project.');
+                    console.error('Check that the configured service account has the roles/datastore.user role on the configured project.');
                 }
                 return false;
             }

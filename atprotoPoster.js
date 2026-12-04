@@ -5,7 +5,7 @@
  * logged, not thrown -- same "additive feature, failures are non-fatal"
  * pattern as roomStore.persist() and the client's TipJar/SpeechInput.
  *
- * Credentials come from Cloud Run env vars only:
+ * Read posting credentials from the server environment:
  *   BLUESKY_HANDLE        e.g. the-rift.bsky.social
  *   BLUESKY_APP_PASSWORD  an app password (NOT the account password),
  *                         generated at bsky.app -> Settings -> Privacy and

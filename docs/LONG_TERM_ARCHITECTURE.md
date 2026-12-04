@@ -2,15 +2,9 @@
 Recorded October 5, 2026. Proposed development direction; no host migration,
 production setting change or new runtime integration is implemented by this document.
 
-The host comparison and trial-expiry checklist below record the October 2026
-planning context. GitHub Pages now serves the player site and Railway hosts the
-multiplayer demo. The Cloud Run trial ended.
+GitHub Pages serves the player site and Railway hosts the multiplayer demo.
 
 ## Evidence and origin
-BUILD_PLAN.md explicitly selected Cloud Run/Google Cloud and Gemini for the earlier
-Build with Gemini XPRIZE submission plan. This is evidence of the project's planning
-choice, not independent verification of official contest requirements.
-
 Current main uses Node/Express/Socket.IO, @google-cloud/firestore and AT Proto OAuth
 packages. PR #67 is merged: PIXIE selects fixed answers without a model call. Keep Gemini
 credentials absent; deployment of the integrated source remains unverified.
@@ -57,14 +51,9 @@ and serialized/atomic room updates (or explicit routing to one room owner).
 A broker alone does not prevent conflicting moves. Do not assume moving to Azure
 fixes this application-level requirement.
 
-Cloud Run supports WebSockets but request timeouts and best-effort affinity make
-reconnect and state synchronization necessary. Azure Container Apps also supports
-WebSockets/affinity; it still requires a correct application design.
-
 ## Host alternatives and decision criteria
 | Option | Reason to evaluate | Condition before adoption |
 | --- | --- | --- |
-| Cloud Run during the trial | Was already deployed and avoided a simultaneous infrastructure rewrite | Verify timeout/reconnect, room ownership, durability, rollback and measured cost |
 | Azure Container Apps | Managed container deployment; Microsoft operations/credits may fit | Prove same container, OAuth callback, storage adapter and reconnect behavior |
 | Railway/container platform | Possible simpler deploy/DB operations for a small team | Verify actual WebSocket limits, region, backups/restore, pricing and portability |
 | Managed VM/VPS | Explicit persistent server process and control | Assign patching, backups, monitoring and recovery ownership; avoid unsupported solo operations |
@@ -110,7 +99,6 @@ PRs #68/#67/#71 are merged under the October 5 owner exception. Human review and
 production acceptance remain unfinished; merging does not manufacture that evidence.
 
 ## Primary references checked October 5, 2026
-- Cloud Run WebSockets: https://docs.cloud.google.com/run/docs/triggering/websockets
 - Azure Container Apps ingress: https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview
 - Xbox custom multiplayer: https://learn.microsoft.com/en-us/gaming/gdk/docs/services/multiplayer/overviews/multiplayer-intro
 - Microsoft Godot sample: https://github.com/microsoft/XBOX-Godot-Sample
@@ -119,32 +107,3 @@ production acceptance remain unfinished; merging does not manufacture that evide
 - Public repository/PDS: https://atproto.com/specs/repository
 - Self-hosting responsibilities: https://atproto.com/guides/going-to-production
 - Railway backup/restore: https://docs.railway.com/guides/postgres-backups-restores
-
-## Historical trial-expiry transition checklist
-Do not treat remaining promotional credit as permanent hosting or as a monthly
-cost estimate. Google documents that workloads stop when an unupgraded trial ends.
-
-Before expiry, the owner records the exact billing deadline and resource/usage costs
-privately, exports operational data and configuration without exposing secrets, and
-checks restore capability. Compare keeping the current service with a paid billing
-account/free-tier allowances versus a measured alternative. Free-tier eligibility
-does not guarantee a zero bill; WebSockets, builds, image storage, network traffic
-and Firestore retention/deletes must be included.
-
-Do not click Upgrade, accept new paid terms or purchase another provider as part
-of this documentation task. Owner financial approval is separate. Alerts-only
-budgets are not hard spending caps; check actual eligibility/coverage before relying
-on a spend-cap budget. Maximum instances alone is not a complete billing cap.
-
-If migration is selected, first run the same container on the replacement with
-verified room coordination, operational storage/auth settings, two-client match,
-reconnect, restore and PDS tests. Plan the authoritative cutover and rollback before
-changing production DNS or retiring the current service. Do not leave two writable
-authorities for the same room. GitHub Pages can retain static/local gameplay and
-instructions, but does not replace this app's Node/Socket.IO remote-game backend.
-
-Billing references:
-- https://cloud.google.com/signup-faqs
-- https://docs.cloud.google.com/free/docs/free-cloud-features
-- https://cloud.google.com/run/pricing
-- https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps

@@ -17,6 +17,5 @@ Explicit computer/local/remote choices; visible turn and opponent guidance; acce
 
 Run npm run check and npm test. Local onboarding regression tests execute the actual inline engine with a minimal DOM harness: local two-player turns and a computer reply. Existing simulated remote completion remains covered. These do not establish screen-reader, Safari/iPad, independent-device remote completion, or production acceptance.
 
-Approve only the Cloud Build sourced from the final main commit containing this document, public/index.html, duet-review.html and test/localOnboarding.test.js. Match the full resolved source commit SHA, not queue order or a similar title. Confirm the intended existing DUET trigger/service and successful CI; preserve Firestore/AT Protocol configuration and keep Gemini credentials absent. Do not approve superseded commits. The console queue and build ID could not be inspected in the current browser.
 
 GitHub Pages serves the review hub separately. Cloud approval is needed for the game deployment, not the Rhapsody Pages wording change. After approval, verify the serving revision, the three play choices, e2e4/computer reply, local e2e4/e7e5, and remote create/join/completion using independent devices. Obtain iPad/Safari and assistive-technology results before closing production acceptance.

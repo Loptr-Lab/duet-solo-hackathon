@@ -14,17 +14,15 @@
 <p class="tag">LOPTR LAB · EXPERIMENT REVIEW</p>
 <h1>Veiled Dominion: Duet</h1>
 <p class="tagline">You can lose the "King" Have a Great Knight and still win the game</p>
-<div class="status"><strong>Current status:</strong> The Google Cloud trial ended. Cloud gameplay services are offline. Local recovery/play is the current route; verify the exact build and route before claiming availability. This is a pause for evidence and engineering review—not a claim that the idea failed or that nobody played.</div>
+<div class="status"><strong>Current status:</strong> Local play is available from the DUET player site. Test remote multiplayer separately on the Railway demo. AT Protocol sign-in has its own acceptance check.</div>
 <div class="nav"><a href="../duet/play/">Try local play</a><a href="https://github.com/Loptr-Lab/duet-solo-hackathon/issues">Review issues</a><a href="https://github.com/Loptr-Lab/duet-solo-hackathon">Source repository</a><a href="../">Back to Break This Build</a></div>
 <h2>What were we testing?</h2>
 <p><strong>Game hypothesis:</strong> a chess-derived game with asymmetric mechanics and meaningful alternatives to conventional king-centered victory can produce interesting strategic play. Players should be able to understand the rules, make consequential choices, complete a game, and want to play again.</p>
 <p><strong>Infrastructure hypothesis:</strong> remote play, persistence, reconnect, and optional assistance may broaden access or improve the experience—but only if demonstrated value justifies their complexity. Core play should remain recoverable without cloud services or AI/model calls.</p>
-<p>These hypotheses are evaluated separately. Code completion, deployment requests, or Cloud Run activity are not proof of engagement, usability, or a completed match.</p>
+<p>These hypotheses are evaluated separately. Code completion, deployment requests, or server request counts are not proof of engagement, usability, or a completed match.</p>
 <h2>Timeline</h2>
 <ul>
 <li><strong>Concept and development:</strong> experimental mechanics and prototype developed.</li>
-<li><strong>Cloud experiment:</strong> temporary hosted services were used.</li>
-<li><strong>Trial ended:</strong> cloud gameplay services are offline.</li>
 <li><strong>Recovery:</strong> local play is the fallback path, subject to build/route verification.</li>
 <li><strong>Evidence review:</strong> reconcile surviving analytics, match records, tests, feedback, and limitations.</li>
 <li><strong>Next experiment:</strong> choose only after the decision gates below are reviewed.</li>
@@ -38,17 +36,17 @@
 <tr><td>Is genuine player interest demonstrated?</td><td>Unknown unless recoverable evidence supports it</td><td>Privacy-respecting starts, completions, return play, or direct feedback</td></tr>
 <tr><td>Does computer-opponent play help?</td><td>Unproven</td><td>Clearly labeled mode, difficulty disclosure, feedback</td></tr>
 <tr><td>Does optional assistance improve accessibility?</td><td>Unproven</td><td>Independent accessibility review; assistance must not decide for player</td></tr>
-<tr><td>Are remote play, reconnect, and persistence worth maintaining?</td><td>Cloud services offline; value unproven</td><td>Demonstrated need plus acceptance and operational feasibility</td></tr>
+<tr><td>Are remote play, reconnect, and persistence worth maintaining?</td><td>Railway demo; human acceptance pending</td><td>Demonstrated need plus acceptance and operational feasibility</td></tr>
 <tr><td>Is the experience accessible?</td><td>Not accepted as complete</td><td>Keyboard, screen reader, low-vision, reduced-motion, recovery testing</td></tr>
 </tbody></table>
 <h2>Local recovery and playtest protocol</h2>
-<ul><li><strong>Local Classic, two people on one device:</strong> useful for rules and interaction review.</li><li><strong>Local computer opponent:</strong> label the mode and its limitations; do not treat it as human-player evidence.</li><li><strong>Remote matches, accounts, cloud saves and reconnect:</strong> offline unless separately verified.</li></ul>
+<ul><li><strong>Local Classic, two people on one device:</strong> useful for rules and interaction review.</li><li><strong>Local computer opponent:</strong> label the mode and its limitations; do not treat it as human-player evidence.</li><li><strong>Remote play and reconnect:</strong> verify on the Railway demo. AT Protocol sign-in requires separate verification. Player-owned saving is planned.</li></ul>
 <p>Optional feedback prompts: Which rules or terms were unclear? What decision felt meaningful? Did anything seem unfair, inconsistent, or broken? Could you recover from a mistake or interruption? Did you finish? Would you play again, and why?</p>
 <p>Feedback is voluntary. Do not collect personal information by default. If telemetry is absent, disclose that. Never publish identifiers, room codes, reconnect tokens, or private messages.</p>
 <h2>Test protocol</h2>
 <ol><li>Record date, exact URL, build/commit, browser and device.</li><li>Read the rules without coaching; note interpretation questions.</li><li>Start local play and complete a match if possible.</li><li>Record rule discrepancies, accessibility barriers, interruption/recovery, and unexpected behavior.</li><li>Submit optional feedback; distinguish automation, owner testing, and independent playtesting.</li><li>Preserve reproducible bugs and decisions in GitHub and summarize verified findings here.</li></ol>
 <h2>Findings, interpretations, and unknowns</h2>
-<p>Keep these three categories separate. A lack of telemetry is a limitation, not a conclusion. Do not infer player interest, game quality, or failure from Cloud Run request activity alone.</p>
+<p>Keep these three categories separate. A lack of telemetry is a limitation, not a conclusion. Do not infer player interest, game quality, or failure from server request counts alone.</p>
 <h2>Rebuild decision gate</h2>
 <ul class="checks"><li>Rules and experimental/canonical boundaries are documented and reviewed.</li><li>Local play has dated acceptance evidence, including a full-game path.</li><li>Available historical data has been reviewed with its limitations stated.</li><li>A real player need for remote play has been demonstrated or clearly articulated.</li><li>Architecture supports local recovery and does not require AI/model services for core play.</li><li>Hosting, persistence, reconnect, security, maintenance, and failure recovery have owners and realistic costs.</li><li>Accessibility acceptance is part of the gate—not a post-launch promise.</li><li>The smallest next experiment and success/failure criteria are written before implementation.</li></ul>
 <h2>Research connection</h2>

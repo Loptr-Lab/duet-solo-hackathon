@@ -25,7 +25,6 @@ The app includes:
 - Frontend: HTML/CSS/JavaScript
 - Backend: Node.js + Express
 - AI: Gemini API (`/api/agent`)
-- Deployment target: Google Cloud Run
 
 The Gemini assistant is integrated into real product operations: onboarding users, answering support questions, and guiding usage in a structured, reliable JSON response flow.
 
@@ -45,7 +44,6 @@ This kept the experience understandable for first-time users while preserving ac
 ## Accomplishments we’re proud of
 - Centered blind/low-vision usability from the start
 - Integrated Gemini in a real user-support role
-- Built a deployable Cloud Run path; payments are not implemented in the current main server.
 - Created a submission-ready architecture under hackathon timelines
 
 ## What we learned

@@ -98,4 +98,4 @@ On October 5, 2026 at 07:55 America/Chicago, the owner explicitly authorized an 
 The reconciled runtime passed syntax checks and all 21 local automated tests. GitHub CI on #67 head `e4c15873112282151e120c4c613084416cb253fb` completed successfully. These are source checks, not production, screen-reader, PDS or Xbox acceptance.
 
 ## October 2026 release plan
-The plan called for approving the final Cloud Build revision and recording its serving source. The current [production playtest packet](PRODUCTION_PLAYTEST.md) defines acceptance checks for the GitHub Pages player site and Railway demo, including two-player completion and reconnect, all eight PIXIE topics, mixed and off-topic fallback, and keyboard and screen-reader testing.
+The current [production playtest packet](PRODUCTION_PLAYTEST.md) defines acceptance checks for the GitHub Pages player site and Railway demo, including two-player completion and reconnect, all eight PIXIE topics, mixed and off-topic fallback, and keyboard and screen-reader testing.
