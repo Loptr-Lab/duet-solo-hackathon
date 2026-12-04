@@ -9,7 +9,7 @@ advisory if enabled. Operators of fan forks must publish their own security cont
 ## Deployment warnings
 
 - `/api/agent` selects one of eight fixed responses in the server; it does not
-  use a provider key. Keep ordinary Cloud Run request and budget monitoring enabled.
+  use a provider key. Monitor requests and costs on the active host.
 - Never commit `.env`, service-account JSON, application passwords, or cloud credentials.
 - Use a dedicated Bluesky app password, not an account password, and rotate it after exposure.
 - Restrict Firestore service-account permissions and configure retention before public use.

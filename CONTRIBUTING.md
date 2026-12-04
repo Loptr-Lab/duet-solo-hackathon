@@ -17,9 +17,9 @@ Thanks for your interest in contributing to Duet and the Veiled Dominion engine.
 - **Frontend:** Single-file `public/index.html` (vanilla JS, Web Speech API, no build step)
 - **Backend:** Node.js + Express (`server.js`)
 - **Realtime:** Socket.io (`gameNamespace.js`)
-- **Persistence:** Firestore (`roomStore.js`)
+- **Room storage:** Railway demo rooms use in-memory storage. The server also supports optional Firestore persistence.
 - **AI Opponent:** Custom minimax + alpha-beta pruning with a hand-tuned `evaluateBoard()` — lives in `index.html`
-- **Deployment:** Google Cloud Run (`us-central1`)
+- **Hosting:** GitHub Pages serves the player site at `duet.loptrlab.com`. Railway hosts the multiplayer demo.
 
 No Unity. No Unreal. No console platform dependencies. That's intentional — see Philosophy below.
 
@@ -44,7 +44,7 @@ Evaluated the full [lichess-org GitHub](https://github.com/lichess-org) (79 repo
 
 | Repo | Verdict | Reason |
 |---|---|---|
-| `lila` | ❌ Not applicable | Scala monolith built for millions of concurrent users. We're on Node + Cloud Run. |
+| `lila` | ❌ Not applicable | Scala monolith built for millions of concurrent users. DUET uses a Node.js server for its multiplayer demo. |
 | `stockfish-web` | ❌ Not
 
 ### Chess.com (`ChessCom`)

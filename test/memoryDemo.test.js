@@ -79,7 +79,7 @@ test('real WebSockets isolate two rooms, reconnect seats, bound capacity and exp
   assert.equal(require.cache[require.resolve('../atprotoPoster')], undefined);
 });
 
-test('demo startup never loads Google, identity or public posting modules', async t => {
+test('memory demo starts without persistent storage, sign-in or public posting modules', async t => {
   const { spawn } = require('node:child_process');
   const source = `const Module = require('module'); const original = Module._load;
     Module._load = function(name, ...args) {
