@@ -109,7 +109,22 @@ def build() -> None:
     )
     if removed != 1:
         raise SystemExit("Expected to separate the hidden project-review content from the game entry.")
+    # The static build has no account routes. Keep the old URL usable for bookmarks.
+    game_html = re.sub(r'<p>\s*<a href="/signin\.html">[^<]+</a>\s*</p>', "", game_html)
+    game_html = re.sub(r' <a href="/signin\.html">[^<]+</a>\.', "", game_html)
     game_entry.write_text(game_html, encoding="utf-8")
+    (OUT / "signin.html").write_text(
+        '<!doctype html>\n<html lang="en" class="duet-game">\n<head>\n'
+        '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<title>Account sign-in unavailable | DUET</title>\n'
+        '<link rel="stylesheet" href="./style.css">\n</head>\n'
+        '<body><main class="page sign-in-page">\n'
+        '<h1>Account sign-in is unavailable here</h1>\n'
+        '<p>You can play DUET as a guest.</p>\n'
+        '<p><a href="/">Return to DUET</a></p>\n'
+        '</main></body></html>\n',
+        encoding="utf-8",
+    )
 
     break_root = OUT / "break"
     break_root.mkdir(parents=True)
