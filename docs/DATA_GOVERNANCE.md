@@ -53,10 +53,11 @@ Do not invite sensitive input. Verify request logging for the serving runtime se
 
 ## AT Proto identity and storage destinations
 
-AT Proto OAuth sign-in is not per-player PDS game storage. The current source
-uses Firestore for rooms, match logs, OAuth/session state and verified profiles.
-Match logs initialize player DIDs to null; the gameplay reconnect token is not
-bound to the OAuth identity. No per-player game-record write/read path exists.
+The AT Protocol OAuth service keeps private account state and verified profiles
+in the configured SQLite database. The persistent gameplay mode still uses
+Firestore for rooms and match logs. Match logs initialize player DIDs to null;
+the gameplay reconnect token is not bound to the OAuth identity. Per-player
+PDS game records need a separate write/read path.
 
 `atprotoPoster.js` can create an `app.bsky.feed.post` containing a short result
 through the project account configured by the operator. It does not archive

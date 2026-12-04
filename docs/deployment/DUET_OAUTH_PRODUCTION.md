@@ -1,66 +1,46 @@
-# DUET AT Protocol OAuth — Previous server configuration
+# DUET AT Protocol OAuth
 
-## Current deployment boundary
+DUET uses the official AT Protocol OAuth client to authorize at the player's
+account provider. The server keeps OAuth state, token sessions, browser
+sessions, verified profiles and invitation decisions in private SQLite storage.
+The browser receives an HTTP-only session cookie. Guest play stays available.
 
-The DUET player site runs on GitHub Pages. The existing Railway
-`duet-multiplayer` deployment is a
-memory-only multiplayer demo. GitHub Pages cannot host the OAuth routes described
-below. The current Railway service has no attached database or persistent volume,
-so this prior Firestore-backed OAuth configuration is not active or deployable as
-written. Verify OAuth on the serving backend before reporting it as available.
+## Serving origins
 
-The server-side OAuth implementation can be reconsidered on an already-approved
-backend only after durable private state storage, the OAuth signing key, public
-HTTPS metadata/callback routing, required database access, and the consent and
-session controls below are available and tested. AT Protocol authentication must
-remain separate from PIXIE game help, match-seat identity, public posting, and
-player-owned game-record saving. No credentials or account identity are passed to
-PIXIE. Guest gameplay remains available.
+GitHub Pages serves the player site at `https://duet.loptrlab.com`. From its
+sign-in page players can open the Railway account service. Sign-in starts and
+finishes on the service origin so its session cookie stays first-party. The
+existing Railway memory demo can serve OAuth when explicitly configured.
+A live login on that service still needs verification.
 
-This is the deployment checklist for DUET account sign-in and the separate controlled Weaver participation system.
+## Service configuration
 
-## Player sign-in entry and current evidence
-
-The game navigation links to `/signin.html`. The page checks `/auth/me`, presents a handle form only when the OAuth route is available, and reports unavailable on HTTP 404. Successful OAuth returns to `/signin.html?auth=success`; players can return to DUET or sign out there. Guest gameplay does not require sign-in. This adds an account entry point, not player-PDS game saving or identity-to-seat binding.
-
-On October 5, 2026 around 08:28 America/Chicago, the production browser returned `Cannot GET /auth/me`. This establishes that the inspected serving revision did not expose that route; the exact configuration or initialization failure was not determined. Do not call sign-in live from a navigation link alone.
-
-If `/auth/me` is still missing after deployment, privately verify the required origin and secret references below, Firestore access, and startup logs for `AT Protocol OAuth BFF enabled.` or the recorded initialization failure. Preserve existing service configuration; never paste secret values into chat or use a partial environment overwrite. Only after routes are available should a designated tester exercise OAuth and sign-out. The sign-in scope remains `atproto`; player game records need a separate collection-scoped implementation.
-
-## Canonical public origin
-
-The previous proposed OAuth origin was:
-
-`https://duet.loptrlab.com`
-
-The earlier deployment expected both values to match that origin, with no trailing slash:
+Use Node.js 22.13 or later and a single Node process on the existing Railway
+service. Set the following when enabling sign-in:
 
 ```text
-PUBLIC_URL=https://duet.loptrlab.com
-ATPROTO_BASE_URL=https://duet.loptrlab.com
-```
-
-## Required production secrets / configuration
-
-These values are not configured for the current deployment. If a server backend is approved later, keep them in that service's secret manager; do not commit values to GitHub.
-
-```text
-ATPROTO_OAUTH_PRIVATE_KEY=<confidential ES256 private key material>
+ATPROTO_BASE_URL=https://duet-multiplayer-production.up.railway.app
+DUET_AUTH_DB_PATH=/data/duet-auth.sqlite
+ATPROTO_OAUTH_PRIVATE_KEY=<private ES256 JWK>
 ATPROTO_OAUTH_KEY_ID=duet-key-1
 INVITATION_APPROVER_DID=<DID of the human who may approve invitations>
 ```
 
-The previous OAuth client was configured to publish public client metadata at:
+The database path must point to an existing private directory on a persistent
+volume. The server creates the database with file mode 0600. Treat the
+database and backups as credentials. Keep the signing key in the service's
+secret manager and restrict access to the database and backups. Keep the
+service origin consistent across `/client-metadata.json`, `/jwks.json` and
+`/auth/atproto/callback`.
 
-`https://duet.loptrlab.com/client-metadata.json`
+The SQLite store starts empty. Earlier OAuth sessions and verification or
+invitation records are not imported. Existing users need to sign in again.
+Any transfer of private records requires a separately authorized migration.
 
-and its public JWKS at:
-
-`https://duet.loptrlab.com/jwks.json`
-
-The OAuth callback is:
-
-`https://duet.loptrlab.com/auth/atproto/callback`
+Ordinary account login requests only `atproto`. The Weaver participation flow
+may request verified email separately. Login does not bind an identity to a
+match, authorize posting or write game records to a player's PDS. PIXIE does
+not receive account identity.
 
 ## Controlled participation flow
 
@@ -94,10 +74,11 @@ The challenge expires after 30 minutes. The domain path is allowed to establish 
 
 ## Deployment gate
 
-Do not describe production OAuth as live until all of these have been tested against `https://duet.loptrlab.com`:
+Do not describe production OAuth as live until all of these have been tested on the OAuth service origin from the DUET player entry:
 
 - `/client-metadata.json` returns HTTP 200 JSON.
-- `/jwks.json` returns HTTP 200 JSON.
+- `/jwks.json` returns HTTP 200 JSON with public keys only.
+- The same service account session is restored after a service restart with the persistent volume attached.
 - AT Protocol login completes and returns to `/auth/atproto/callback`.
 - The browser receives the secure, HTTP-only `duet_at_session` cookie.
 - `/auth/me` returns the authenticated DID.

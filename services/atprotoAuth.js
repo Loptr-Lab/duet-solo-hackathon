@@ -6,19 +6,25 @@ const { createDomainVerifier } = require('./domainVerification.js');
 const { createInvitationService } = require('./invitations.js');
 
 const SESSION_COOKIE = 'duet_at_session';
+const FLOW_COOKIE = '__Host-duet_at_flow';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 const STATE_TTL_MS = 1000 * 60 * 60;
 
 function baseUrlFromEnv() {
-  const value = process.env.ATPROTO_BASE_URL || process.env.PUBLIC_URL;
+  const value = process.env.ATPROTO_BASE_URL;
   if (!value) throw new Error('ATPROTO_BASE_URL is required for AT Protocol OAuth');
-  return value.replace(/\/$/, '');
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || url.origin + '/' !== url.href) {
+    throw new Error('ATPROTO_BASE_URL must be an HTTPS origin');
+  }
+  return url.origin;
 }
 
 function parseCookie(header, name) {
   if (!header) return null;
   const match = header.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${name}=`));
-  return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
+  const value = match?.slice(name.length + 1);
+  return value && /^[a-zA-Z0-9_-]{43}$/.test(value) ? value : null;
 }
 
 function appendSetCookie(res, value) {
@@ -34,45 +40,47 @@ function clearSessionCookie(res) {
   appendSetCookie(res, `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
 }
 
+function browserKey(sessionId) {
+  return `browser_${crypto.createHash('sha256').update(sessionId).digest('hex')}`;
+}
+
+function setFlowCookie(res, token, maxAge) {
+  appendSetCookie(res, `${FLOW_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`);
+}
+
 function requireEnv(name) {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is required for production AT Protocol OAuth`);
   return value;
 }
 
-async function createAtprotoAuth({ db }) {
+async function createAtprotoAuth({ store }) {
   const baseUrl = baseUrlFromEnv();
   const privateKey = requireEnv('ATPROTO_OAUTH_PRIVATE_KEY');
   const keyset = [await JoseKey.fromImportable(privateKey, process.env.ATPROTO_OAUTH_KEY_ID || 'duet-key-1')];
-  const collection = db.collection('duet_auth');
-  const profiles = db.collection('verified_profiles');
-  const domainVerifier = createDomainVerifier(collection);
-  const invitations = createInvitationService(collection);
+  const domainVerifier = createDomainVerifier(store);
+  const invitations = createInvitationService(store);
 
   const stateStore = {
     async set(key, value) {
-      await collection.doc(`state_${key}`).set({ value, expiresAt: Date.now() + STATE_TTL_MS });
+      store.set(`state_${key}`, { value, expiresAt: Date.now() + STATE_TTL_MS });
     },
     async get(key) {
-      const snap = await collection.doc(`state_${key}`).get();
-      if (!snap.exists || Number(snap.data().expiresAt) < Date.now()) return undefined;
-      return snap.data().value;
+      return store.get(`state_${key}`)?.value;
     },
     async del(key) {
-      await collection.doc(`state_${key}`).delete().catch(() => {});
+      store.delete(`state_${key}`);
     },
   };
-
   const sessionStore = {
     async set(did, session) {
-      await collection.doc(`oauth_${did}`).set({ session, updatedAt: Date.now() });
+      store.set(`oauth_${did}`, { session, expiresAt: Date.now() + SESSION_TTL_MS });
     },
     async get(did) {
-      const snap = await collection.doc(`oauth_${did}`).get();
-      return snap.exists ? snap.data().session : undefined;
+      return store.get(`oauth_${did}`)?.session;
     },
     async del(did) {
-      await collection.doc(`oauth_${did}`).delete().catch(() => {});
+      store.delete(`oauth_${did}`);
     },
   };
 
@@ -98,39 +106,37 @@ async function createAtprotoAuth({ db }) {
 
   async function getIdentity(sessionId) {
     if (!sessionId) return null;
-    const snap = await collection.doc(`browser_${sessionId}`).get();
-    if (!snap.exists) return null;
-    const data = snap.data();
-    if (Number(data.expiresAt) < Date.now()) {
-      await collection.doc(`browser_${sessionId}`).delete().catch(() => {});
-      return null;
-    }
+    const data = store.get(browserKey(sessionId));
+    if (!data || !store.get(`oauth_${data.did}`)) return null;
     const session = await client.restore(data.did);
-    return { did: data.did, session, verified: data.verified || null };
+    if (!session) return null;
+    const profile = store.get(`profile_${data.did}`);
+    const verified = profile ? { status: 'VERIFIED PROFILE', methods: profile.methods } : null;
+    return { did: data.did, session, verified };
   }
 
-  async function saveVerifiedProfile(did, patch) {
-    const ref = profiles.doc(did);
-    await ref.set({ did, ...patch, updatedAt: Date.now() }, { merge: true });
-    const snap = await ref.get();
-    return snap.data();
+  function saveVerifiedProfile(did, method, patch) {
+    return store.update(`profile_${did}`, existing => ({
+      ...existing, did, ...patch,
+      methods: [...new Set([...(existing?.methods || []), method])],
+      updatedAt: Date.now(),
+    }));
   }
 
-  async function getVerifiedProfile(did) {
-    const snap = await profiles.doc(did).get();
-    return snap.exists ? snap.data() : null;
-  }
-
-  async function attachIdentity(res, did, verified = null) {
-    const profile = verified ? await saveVerifiedProfile(did, verified) : await getVerifiedProfile(did);
+  function attachIdentity(req, res, did) {
     const sessionId = crypto.randomBytes(32).toString('base64url');
-    await collection.doc(`browser_${sessionId}`).set({
-      did,
-      verified: profile ? { status: 'VERIFIED PROFILE', methods: profile.methods || [] } : null,
-      createdAt: Date.now(),
-      expiresAt: Date.now() + SESSION_TTL_MS,
-    });
+    const previous = parseCookie(req.headers.cookie, SESSION_COOKIE);
+    store.set(browserKey(sessionId), { did, expiresAt: Date.now() + SESSION_TTL_MS });
+    if (previous) store.delete(browserKey(previous));
     setSessionCookie(res, sessionId);
+  }
+
+  async function beginAuthorization(res, identity, emailDid = null) {
+    const nonce = crypto.randomBytes(32).toString('base64url');
+    const state = JSON.stringify({ nonce, emailDid });
+    const url = await client.authorize(identity, { state, scope: emailDid ? 'atproto transition:email' : 'atproto' });
+    setFlowCookie(res, nonce, STATE_TTL_MS / 1000);
+    res.redirect(url);
   }
 
   async function emailEvidence(session) {
@@ -152,6 +158,11 @@ async function createAtprotoAuth({ db }) {
   }
 
   function routes(app) {
+    app.use('/auth', (_req, res, next) => {
+      res.set('Cache-Control', 'no-store');
+      res.set('Referrer-Policy', 'no-referrer');
+      next();
+    });
     app.get('/client-metadata.json', (req, res) => res.json(client.clientMetadata));
     app.get('/jwks.json', (req, res) => res.json(client.jwks));
 
@@ -159,9 +170,10 @@ async function createAtprotoAuth({ db }) {
       try {
         const handle = typeof req.query.handle === 'string' ? req.query.handle.trim() : '';
         if (!handle) return res.status(400).json({ error: 'handle_required' });
-        const state = crypto.randomBytes(24).toString('base64url');
-        const url = await client.authorize(handle, { state, scope: 'atproto' });
-        res.redirect(url);
+        if (handle.length > 253 || !/^[a-zA-Z0-9.-]+$/.test(handle)) {
+          return res.status(400).json({ error: 'invalid_handle' });
+        }
+        await beginAuthorization(res, handle);
       } catch (err) { next(err); }
     });
 
@@ -169,11 +181,7 @@ async function createAtprotoAuth({ db }) {
       try {
         const identity = await getBrowserIdentity(req);
         if (!identity) return res.status(401).json({ error: 'authentication_required' });
-        const agent = new Agent(identity.session);
-        const profile = await agent.getProfile({ actor: identity.did });
-        const state = `email:${crypto.randomBytes(24).toString('base64url')}`;
-        const url = await client.authorize(profile.data.handle, { state, scope: 'atproto transition:email' });
-        res.redirect(url);
+        await beginAuthorization(res, identity.did, identity.did);
       } catch (err) { next(err); }
     });
 
@@ -194,32 +202,32 @@ async function createAtprotoAuth({ db }) {
         const identity = await getBrowserIdentity(req);
         if (!identity) return res.status(401).json({ error: 'authentication_required' });
         const result = await domainVerifier.verify(identity.did, req.query.domain);
-        const existing = await getVerifiedProfile(identity.did);
-        const methods = new Set(existing?.methods || []);
-        methods.add('DOMAIN VERIFIED');
-        const profile = await saveVerifiedProfile(identity.did, { methods: [...methods], domain: result.domain, domainVerifiedAt: result.verifiedAt });
-        await collection.doc(`browser_${parseCookie(req.headers.cookie, SESSION_COOKIE)}`).set({ verified: { status: 'VERIFIED PROFILE', methods: profile.methods } }, { merge: true });
+        const profile = saveVerifiedProfile(identity.did, 'DOMAIN VERIFIED', { domain: result.domain, domainVerifiedAt: result.verifiedAt });
         res.json({ status: 'VERIFIED PROFILE', methods: profile.methods });
       } catch (err) { next(err); }
     });
 
-    app.get('/auth/atproto/callback', async (req, res, next) => {
+    app.get('/auth/atproto/callback', async (req, res) => {
       try {
-        const params = new URLSearchParams(req.url.split('?')[1] || '');
-        const { session, state } = await client.callback(params);
-        let verified = null;
-        if (typeof state === 'string' && state.startsWith('email:')) {
+        const params = new URL(req.originalUrl, baseUrl).searchParams;
+        const saved = await stateStore.get(params.get('state'));
+        const nonce = parseCookie(req.headers.cookie, FLOW_COOKIE);
+        const context = saved?.appState ? JSON.parse(saved.appState) : null;
+        if (!nonce || context?.nonce !== nonce) return res.redirect('/signin.html?auth=error');
+        setFlowCookie(res, '', 0);
+        const { session } = await client.callback(params);
+        if (context.emailDid) {
+          if (session.did !== context.emailDid) return res.redirect('/signin.html?auth=error');
           const evidence = await emailEvidence(session);
           if (evidence.status === 'verified') {
-            const existing = await getVerifiedProfile(session.did);
-            const methods = new Set(existing?.methods || []);
-            methods.add('EMAIL VERIFIED');
-            verified = { methods: [...methods], emailVerifiedAt: evidence.verifiedAt };
+            saveVerifiedProfile(session.did, 'EMAIL VERIFIED', { emailVerifiedAt: evidence.verifiedAt });
           }
         }
-        await attachIdentity(res, session.did, verified);
-        res.redirect('/signin.html?auth=success');
-      } catch (err) { next(err); }
+        attachIdentity(req, res, session.did);
+        return res.redirect('/signin.html?auth=success');
+      } catch {
+        return res.redirect('/signin.html?auth=error');
+      }
     });
 
     app.get('/auth/me', async (req, res, next) => {
@@ -227,9 +235,12 @@ async function createAtprotoAuth({ db }) {
         const identity = await getBrowserIdentity(req);
         if (!identity) return res.status(401).json({ authenticated: false });
         const agent = new Agent(identity.session);
-        const profile = await agent.getProfile({ actor: identity.did });
-        const invitation = await invitations.get(identity.did);
-        return res.json({ authenticated: true, did: identity.did, handle: profile.data.handle, displayName: profile.data.displayName || null, verification: identity.verified || { status: 'UNVERIFIED', methods: [] }, invitation: invitation || { status: 'none' } });
+        const [account, profile] = await Promise.all([
+          agent.com.atproto.server.getSession().catch(() => null),
+          agent.getProfile({ actor: identity.did }).catch(() => null),
+        ]);
+        const invitation = invitations.get(identity.did);
+        return res.json({ authenticated: true, did: identity.did, handle: account?.data.handle || profile?.data.handle || null, displayName: profile?.data.displayName || null, verification: identity.verified || { status: 'UNVERIFIED', methods: [] }, invitation: invitation || { status: 'none' } });
       } catch (err) { next(err); }
     });
 
@@ -263,10 +274,14 @@ async function createAtprotoAuth({ db }) {
     app.post('/auth/logout', async (req, res, next) => {
       try {
         const sessionId = parseCookie(req.headers.cookie, SESSION_COOKIE);
-        if (sessionId) await collection.doc(`browser_${sessionId}`).delete().catch(() => {});
+        if (sessionId) store.delete(browserKey(sessionId));
         clearSessionCookie(res);
         res.status(204).end();
       } catch (err) { next(err); }
+    });
+
+    app.use('/auth', (err, _req, res, _next) => {
+      res.status(err.statusCode === 403 ? 403 : 503).json({ error: 'account_request_failed' });
     });
   }
 

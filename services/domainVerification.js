@@ -10,7 +10,7 @@ function normalizeDomain(value) {
   return domain;
 }
 
-function createDomainVerifier(collection) {
+function createDomainVerifier(store) {
   async function start(did, domainInput) {
     const domain = normalizeDomain(domainInput);
     if (!domain) throw new Error('invalid_domain');
@@ -18,7 +18,7 @@ function createDomainVerifier(collection) {
     const host = '_duet-verify';
     const id = crypto.createHash('sha256').update(`${did}:${domain}`).digest('hex');
     const expiresAt = Date.now() + CHALLENGE_TTL_MS;
-    await collection.doc(`domain_${id}`).set({ did, domain, host, token, status: 'pending', createdAt: Date.now(), expiresAt });
+    store.set(`domain_${id}`, { did, domain, host, token, status: 'pending', createdAt: Date.now(), expiresAt });
     return { domain, recordType: 'TXT', host, value: token, expiresAt };
   }
 
@@ -26,10 +26,9 @@ function createDomainVerifier(collection) {
     const domain = normalizeDomain(domainInput);
     if (!domain) throw new Error('invalid_domain');
     const id = crypto.createHash('sha256').update(`${did}:${domain}`).digest('hex');
-    const ref = collection.doc(`domain_${id}`);
-    const snap = await ref.get();
-    if (!snap.exists) throw new Error('challenge_not_found');
-    const challenge = snap.data();
+    const key = `domain_${id}`;
+    const challenge = store.get(key);
+    if (!challenge) throw new Error('challenge_not_found');
     if (challenge.did !== did) throw new Error('challenge_not_owned');
     if (Number(challenge.expiresAt) < Date.now()) throw new Error('challenge_expired');
 
@@ -38,7 +37,12 @@ function createDomainVerifier(collection) {
     if (!values.includes(challenge.token)) throw new Error('challenge_not_found_in_dns');
 
     const verifiedAt = Date.now();
-    await ref.set({ status: 'verified', verifiedAt }, { merge: true });
+    store.update(key, current => {
+      if (current?.status !== 'pending' || current.token !== challenge.token) {
+        throw new Error('challenge_no_longer_pending');
+      }
+      return { ...current, status: 'verified', verifiedAt };
+    });
     return { domain, status: 'verified', verifiedAt };
   }
 
