@@ -6,10 +6,8 @@ not a substitute for production playtesting.
 
 ## Release card: operator completes before inviting testers
 - Test URL: https://duet.loptrlab.com/
-- Cloud Run URL: https://duet-solo-hackathon-381121522073.us-central1.run.app/
-- Serving revision, source commit, traffic, UTC verification time: Pending current verification.
-- Previously reported revision: duet-solo-hackathon-00137-c98 at 100% traffic.
-  This report alone does not establish the current source or configuration.
+- Player site host: GitHub Pages. Remote multiplayer uses the Railway memory demo.
+- Serving revision, source commit, traffic, UTC verification time for each surface under test: Pending current verification.
 - Known issues, available sign-in/help features, posting enabled/disabled: Pending operator verification.
 - Storage write/read evidence, TTL policy evidence and deletion contact: Pending operator verification.
 - Test status: instructions prepared; production acceptance results Pending.
@@ -30,8 +28,9 @@ Gameplay does not require AT Proto sign-in. A signed-in test is a separate,
 optional case only when the operator confirms OAuth works on the serving build.
 Do not request player passwords, app passwords or admin access.
 
-**Signing in does not save a match to your PDS.** The implementation stores room
-state and match logs in operator-controlled Firestore when available. Legacy
+**Signing in does not save a match to your PDS.** The Railway memory demo keeps
+live rooms in memory. In a server configured for persistent storage, the
+implementation stores room state and match logs in operator-controlled Firestore. Legacy
 match logs contain room identifiers, reconnect tokens and move history; these
 are not the anonymous feedback collection. Authentication/session and verified
 profile records also use Firestore. Match-log player DIDs begin null; gameplay
@@ -122,10 +121,9 @@ marked unavailable. Report scope and unresolved failures instead of calling the
 whole build stable from CI alone.
 
 The owner waived the #67/#68/#71 merge hold on October 5; those PRs are merged.
-Qualified review remains pending under #69/#70. Owner Cloud Build approval and
-serving-source verification remain separate steps; after deployment, exercise
-fixed help and repeat affected cases in production. This packet does not approve
-a deployment or mark any review requirement complete.
+Qualified review remains pending under #69/#70. Before testing, record the
+serving source for the player site and, for remote play, the Railway demo. After
+an authorized release, repeat the affected cases on the serving build.
 
 ## Player-owned records and community destination
 

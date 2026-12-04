@@ -49,7 +49,7 @@ external review remains pending. Off-topic and mixed messages receive the same
 Outside Support card. The route does not call a model or third-party help provider,
 persist question text or write a per-user help event. It does not detect distress
 or establish a crisis protocol. A neutral Outside Support page is available directly.
-Do not invite sensitive input. Verify Cloud Run request logging separately.
+Do not invite sensitive input. Verify request logging for the serving runtime separately.
 
 ## AT Proto identity and storage destinations
 

@@ -1,5 +1,5 @@
 # Duet Azure transition and rebuild handoff
-Recorded 2026-10-20. Status: PREPARATION ONLY. Owner requests Google Cloud → Azure and prefers rebuilding the application from scratch. This supersedes the earlier host preference, not the acceptance requirements.
+Recorded 2026-10-20. Status: PREPARATION ONLY. Historical proposal for an Azure rebuild. Current hosting and playtest guidance are in the [production playtest packet](../PRODUCTION_PLAYTEST.md).
 
 ## Verified access and source
 - Microsoft SharePoint connector successfully reads the connected personal Microsoft profile and OneDrive. It does NOT establish Azure tenant, subscription, credits, resource permissions or billing access.
@@ -8,7 +8,7 @@ Recorded 2026-10-20. Status: PREPARATION ONLY. Owner requests Google Cloud → A
 - Node/Express + Socket.IO on port 8080, existing Dockerfile; /healthz checks HTTP only.
 - server.js /api/agent returns bounded fixed answers from agentScope.js. No Gemini inference is needed. Keep GEMINI_API_KEY absent.
 - Firestore dependencies: roomStore.js; services/storage.js; services/atprotoAuth.js and collection-based domain verification/invitations. Hosting-only migration leaves Google dependence in place.
-- Live Google revision, billing deadline, database contents/TTL/backups, DNS control and Azure subscription are UNVERIFIED. No cloud resources, DNS, secrets, billing terms or production traffic changed.
+- Database contents, retention, backups, DNS control and Azure subscription are UNVERIFIED. No cloud resources, DNS, secrets, billing terms or production traffic changed.
 - Earlier conversational claims that current Duet required Gemini were stale. Current source is not proof of the serving revision.
 
 ## Preferred rebuild

@@ -69,7 +69,7 @@ Do not collect personal information by default. Feedback is voluntary. If teleme
 
 ## Findings vs. unknowns
 
-Use separate headings for **Observed**, **Interpretation**, and **Unknown**. A lack of telemetry is a limitation, not a conclusion. Do not infer player interest, game quality, or failure from Cloud Run request activity alone.
+Use separate headings for **Observed**, **Interpretation**, and **Unknown**. A lack of telemetry is a limitation, not a conclusion. Do not infer player interest, game quality, or failure from server request counts alone.
 
 ## Rebuild decision gate
 

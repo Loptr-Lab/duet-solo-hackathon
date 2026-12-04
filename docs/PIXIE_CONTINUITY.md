@@ -53,7 +53,7 @@ pointing to `main/CONTRIBUTING.md`. It did not change the manifests, README or
 The public https://duet.loptrlab.com/ rendered the older "Enter PIXIE" labels,
 branch-specific Contribute link and no Creator workspace link on October 5.
 The cause and serving revision were not established. A merged commit is not proof
-that Cloud Run serves it.
+that the public site serves it.
 
 The https://loptr-lab.github.io/duet-solo-hackathon/ review surface is deployed
 separately: the Pages workflow copies `duet-review.html` to its site root.

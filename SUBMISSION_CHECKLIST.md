@@ -5,7 +5,6 @@
 > documentation before preparing any new submission.
 
 ## Product + Infra
-- [ ] App is live on Google Cloud Run
 - [ ] Public URL works in incognito
 - [ ] Repo is accessible and up to date
 

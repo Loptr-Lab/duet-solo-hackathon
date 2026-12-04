@@ -12,7 +12,7 @@ Local security, privacy, canon, license, tests and release authority remain loca
 
 ## Local essentials and sources
 
-Keep fixed PIXIE help model-free and Gemini credentials absent. Preserve 8×8 experimental rules, server authority, room/seat tokens, privacy, static local play and accessibility. Memory-demo restart/cost limits are not durable storage guarantees. Historical Cloud Run handoffs do not authorize a cloud migration or deployment; serving source and human acceptance need current evidence.
+Keep fixed PIXIE help model-free and Gemini credentials absent. Preserve 8×8 experimental rules, server authority, room/seat tokens, privacy, static local play and accessibility. Memory-demo restart/cost limits are not durable storage guarantees. Serving source and human acceptance need current evidence.
 
 Read: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [docs/DATA_GOVERNANCE.md](docs/DATA_GOVERNANCE.md), [docs/CANONICAL_DIVERGENCES.md](docs/CANONICAL_DIVERGENCES.md), [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md), [docs/OPERATIONS_HANDOFF.md](docs/OPERATIONS_HANDOFF.md).
 Inspect existing changes, open issues/PRs and unpublished work before creating a duplicate.

@@ -94,7 +94,7 @@ Open `http://localhost:8080`
 
 ## Deployment evidence and approval
 GitHub Pages is the production player-site host; the existing Railway service hosts
-the temporary multiplayer demo. Cloud Run was discontinued after its trial ended.
+the temporary multiplayer demo.
 A reachable page does not establish the serving commit or prove the remote service,
 PIXIE endpoint, AT Protocol sign-in, or player-owned saving is available.
 
@@ -113,11 +113,10 @@ A public fork supplies and pays for its own services. Follow
 ---
 
 ## Evidence for judges
-This repository contains the browser client, legacy Cloud Run deployment materials,
-a fixed PIXIE game-help path, and accessibility-oriented gameplay design,
-including Fog Mode. Cloud Run was discontinued after its trial ended. Current
-player-site hosting is GitHub Pages; remote rooms use the existing Railway memory
-demo. Do not treat legacy Cloud Run files as the current deployment. Current help
+This repository contains the browser client, fixed PIXIE game help, and
+accessibility-oriented gameplay, including Fog Mode. GitHub Pages serves the
+player site, and remote rooms use the Railway memory demo. AT Protocol is the
+account identity path. Current help
 interaction, room availability and assistive-technology usability require dated
 runtime evidence.
 

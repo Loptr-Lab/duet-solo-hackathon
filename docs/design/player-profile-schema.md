@@ -3,7 +3,6 @@
 **Location in repo:** `docs/design/player-profile-schema.md`
 **Status:** Final draft — merge before implementing Issues 1–7
 **Related files:** `gameNamespace.js`, `roomStore.js`, `veiled-chess-core-server.js`, `atprotoPoster.js`
-**Firestore project:** `adept-crossing-106819`
 **Milestone:** `Player Profile System v1`
 **Labels:** `stat-capture`, `player-profile`, `at-proto`, `matchmaking`, `ethics`, `docs`
 

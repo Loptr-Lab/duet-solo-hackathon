@@ -7,7 +7,7 @@ Duet now contains the server-side scaffold for AT Protocol OAuth using the offic
 - `ATPROTO_BASE_URL` — the public HTTPS origin used by the OAuth client metadata and callback.
 - `ATPROTO_OAUTH_PRIVATE_KEY` — a private JWK importable by `@atproto/jwk-jose`. Never commit this value.
 - `ATPROTO_OAUTH_KEY_ID` — optional key identifier; defaults to `duet-key-1`.
-- Google Cloud / Firestore credentials already required by the existing Duet deployment.
+- The existing OAuth implementation requires a configured private state store. The Railway memory demo leaves sign-in disabled.
 
 The public OAuth endpoints are:
 

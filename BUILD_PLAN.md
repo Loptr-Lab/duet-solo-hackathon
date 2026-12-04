@@ -7,14 +7,13 @@
 
 **Deadline:** Aug 17, 2026 @ 1:00pm PDT
 **Category:** Education & Human Potential
-**Starting point:** Duet exists today, hosted on GitHub Pages, no AI layer, no Google Cloud presence, no payment processing.
+**Starting point:** Duet exists today, hosted on GitHub Pages, no AI layer, no payment processing.
 
 ---
 
 ## What "done" looks like at submission
 
 - [ ] Public or private GitHub repo, shared with `testing@devpost.com` and `judging@hacker.fund`
-- [ ] Duet running on Google Cloud (Cloud Run)
 - [ ] A Gemini-powered agent that actually operates part of the business (onboarding/support/sales), with logs proving it
 - [ ] Real Stripe transaction(s) — export or bank statement, plus a simple P&L (marketing/acquisition spend disclosed, even if $0)
 - [ ] A handful of real named users with contact info and at least one testimonial
@@ -26,11 +25,10 @@
 ## Week 1 (now → +7 days): Infrastructure + repo skeleton
 
 - Stand up the dedicated repo (see naming note below)
-- Containerize Duet, deploy to **Cloud Run** — this closes the Google Cloud gap immediately, it's the single most mechanical task on this list, do it first
 - Set up a real **Stripe** account if one doesn't exist; wire a Stripe Checkout link for the "Accessibility Pack" (custom audio themes / saved profile / supporter badge)
 - Confirm the P&L template (linked in the Devpost rules) and start logging expenses from day one, even if $0 so far
 
-**Exit criteria for Week 1:** Duet is live on a Cloud Run URL, and a real Stripe checkout exists even if untested by a real customer yet.
+**Exit criteria for Week 1:** A real Stripe checkout exists even if untested by a real customer yet.
 
 ## Week 2 (+7 → +14 days): The agent
 
