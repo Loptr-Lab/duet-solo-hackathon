@@ -1,23 +1,27 @@
 # DUET operations handoff
 
 **Updated:** 2026-10-05 (America/Chicago)
-**Scope:** Review and deployment ordering for fixed DUET help.
+**Scope:** Historical review and deployment record for fixed DUET help.
+
+GitHub Pages serves the player site and Railway hosts the multiplayer demo. The
+Cloud Run trial ended. Use the [production playtest packet](PRODUCTION_PLAYTEST.md)
+to verify the current serving source and record acceptance evidence.
 
 ## Recorded evidence
 
 Existing historical observations do not establish the currently serving source or configuration. Preserve operational evidence privately. Historical audit records did not establish operator intent.
 
-On September 29, the owner [reported enabling Cloud Build approval](https://github.com/Loptr-Lab/duet-solo-hackathon/pull/68#issuecomment-5890922219) and rejecting a manual build while it awaited approval; nothing deployed. Reconfirm this setting before acting. A main push does not authorize deployment: owner build approval is separate from qualified external review, and an approved deployment can route 100% traffic.
+On September 29, the owner [reported enabling Cloud Build approval](https://github.com/Loptr-Lab/duet-solo-hackathon/pull/68#issuecomment-5890922219) and rejecting a manual build while it awaited approval; nothing deployed. Under that setup, owner build approval was separate from qualified external review, and an approved deployment could route 100% traffic.
 
 On October 5, 2026 at 07:55 America/Chicago, the owner explicitly authorized an exception to the merge hold on #68/#67/#71 and requested the changes needed to continue development. This waives the merge prerequisite; it does not establish completed external review, accessibility acceptance, Xbox approval or a production deployment. Review evidence remains pending under #69 and hands-on results under #70.
 
-## Key and configuration boundary
+## Configuration during the Cloud Run trial
 
 Keep `GEMINI_API_KEY` absent. The #67 integration replaces the old Gemini route with eight fixed answers and needs neither a model key nor a live-model test. Verify that the approved build contains this replacement. The earlier experiment is not a production fallback.
 
 Before any merge or build approval, reconfirm the serving source, traffic, environment and secret-reference names, and trigger settings privately. Preserve required Firestore and AT Protocol configuration. Do not publish secret values, audit payloads, room codes, or reconnect tokens. Avoid partial `--set-env-vars` updates or rollback solely to recover historical values.
 
-## Authorized integration and deployment sequence
+## October 2026 integration and deployment sequence
 
 1. Reconcile operations #68, fixed-help #67 and contributor terms #71 with current main under the owner exception. Preserve the current splash, breathing sigil and ecosystem routes.
 2. Run syntax and automated tests, including exact help answers, mixed-input handling and simulated remote completion. Record failures and fix them before merging.

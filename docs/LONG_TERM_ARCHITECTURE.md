@@ -2,6 +2,10 @@
 Recorded October 5, 2026. Proposed development direction; no host migration,
 production setting change or new runtime integration is implemented by this document.
 
+The host comparison and trial-expiry checklist below record the October 2026
+planning context. GitHub Pages now serves the player site and Railway hosts the
+multiplayer demo. The Cloud Run trial ended.
+
 ## Evidence and origin
 BUILD_PLAN.md explicitly selected Cloud Run/Google Cloud and Gemini for the earlier
 Build with Gemini XPRIZE submission plan. This is evidence of the project's planning
@@ -60,7 +64,7 @@ WebSockets/affinity; it still requires a correct application design.
 ## Host alternatives and decision criteria
 | Option | Reason to evaluate | Condition before adoption |
 | --- | --- | --- |
-| Current Cloud Run | Already deployed; avoids a simultaneous infrastructure rewrite | Verify timeout/reconnect, room ownership, durability, rollback and measured cost |
+| Cloud Run during the trial | Was already deployed and avoided a simultaneous infrastructure rewrite | Verify timeout/reconnect, room ownership, durability, rollback and measured cost |
 | Azure Container Apps | Managed container deployment; Microsoft operations/credits may fit | Prove same container, OAuth callback, storage adapter and reconnect behavior |
 | Railway/container platform | Possible simpler deploy/DB operations for a small team | Verify actual WebSocket limits, region, backups/restore, pricing and portability |
 | Managed VM/VPS | Explicit persistent server process and control | Assign patching, backups, monitoring and recovery ownership; avoid unsupported solo operations |
@@ -116,7 +120,7 @@ production acceptance remain unfinished; merging does not manufacture that evide
 - Self-hosting responsibilities: https://atproto.com/guides/going-to-production
 - Railway backup/restore: https://docs.railway.com/guides/postgres-backups-restores
 
-## Trial-expiry transition checklist
+## Historical trial-expiry transition checklist
 Do not treat remaining promotional credit as permanent hosting or as a monthly
 cost estimate. Google documents that workloads stop when an unupgraded trial ends.
 
