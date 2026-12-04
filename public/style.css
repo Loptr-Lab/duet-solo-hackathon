@@ -1138,8 +1138,8 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
     :where(html.duet-game) .sigil-entry{cursor:pointer !important;}
 :where(html.duet-game) .lobby-actions{display:flex !important; gap: 12px !important; flex-wrap: wrap !important; margin-bottom: 20px !important;}
 :where(html.duet-game) .lobby-join{display:flex !important; gap: 12px !important; align-items: center !important; flex-wrap: wrap !important;}
-:where(html.duet-game) .lobby-code-field{max-width: 180px !important;}
-:where(html.duet-game) .lobby-code-input{text-transform:uppercase !important;}
+:where(html.duet-game) .lobby-code-field{min-width:0;flex:0 1 220px;max-width:100% !important;box-sizing:border-box;}
+:where(html.duet-game) .lobby-code-input{text-transform:uppercase !important;min-width:0;width:100%;box-sizing:border-box;}
 :where(html.duet-game) .lobby-status{margin-top:16px !important;}
 :where(html.duet-game) .lobby-back{margin-top:20px !important; border-color: var(--text-muted) !important; color: var(--text-muted) !important;}
 :where(html.duet-game) .muted-action{border-color: var(--text-muted) !important; color: var(--text-muted) !important;}
@@ -1257,7 +1257,7 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 :where(html.duet-game) .playtest-record-note{font-size:.95em;color:#e0e0e0}
 :where(html.duet-game) #audio-settings :is(input,select){min-height:44px;max-width:100%}
 :where(html.duet-game) #audio-settings input[type=range]{width:min(100%,420px);vertical-align:middle}
-:where(html.duet-game) #pass-overlay[role=dialog]{max-width:min(42rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto}
+:where(html.duet-game) #pass-overlay[role=dialog]{box-sizing:border-box;max-width:none;max-height:none;overflow:auto;isolation:isolate}
 :where(html.duet-game) #pass-overlay[role=dialog] h2{margin:0 0 12px}
 @media(forced-colors:active){
  :where(html.duet-game) .sq.keyboard-cursor{outline:3px double Highlight}
@@ -1271,3 +1271,12 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
  :where(html.duet-game) .coaching-consent label{align-items:flex-start;padding-block:10px}
  :where(html.duet-game) #board-key-settings button,:where(html.duet-game) #audio-settings button{max-width:100%;white-space:normal}
 }
+
+/* iPad/Safari control visibility regression: retain native input affordances. */
+:where(html.duet-game){color-scheme:dark}
+:where(html.duet-game) input:is([type=checkbox],[type=radio],[type=range]),:where(html.duet-game) select{-webkit-appearance:auto;appearance:auto;accent-color:#d4a853;padding:0}
+:where(html.duet-game) #audio-settings :is(button,select),:where(html.duet-game) #board-key-settings button{border:1px solid #c2c2c2;background:#080808;color:#fff;padding:8px 12px;min-height:44px}
+:where(html.duet-game) #audio-settings button[aria-pressed=true]{border-color:#d4a853;background:#332818}
+:where(html.duet-game) #audio-settings input[type=range]{background:transparent;border:0}
+:where(html.duet-game) .lobby-join{gap:16px !important}
+:where(html.duet-game) #pass-overlay[role=dialog]{padding:clamp(12px,3vw,32px)}
