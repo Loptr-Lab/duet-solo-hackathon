@@ -70,5 +70,8 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.ok(fs.existsSync(path.join(site, 'break', 'duet', 'play', 'index.html')));
     assert.match(signIn, /href="\.\/style\.css"/);
     assert.doesNotMatch(signIn, /<style\b/i);
-    assert.match(signIn, /does not authorize posting, publish anything to your PDS, or connect your identity to a match/);
+    assert.doesNotMatch(game, /href="[^"]*signin\.html"/);
+    assert.match(signIn, /Account sign-in is unavailable here/);
+    assert.match(signIn, /href="\/">Return to DUET/);
+    assert.doesNotMatch(signIn, /<form\b|<script\b|\/auth\//);
 });
