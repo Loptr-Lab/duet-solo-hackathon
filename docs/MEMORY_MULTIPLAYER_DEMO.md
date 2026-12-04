@@ -28,8 +28,10 @@ Optional environment settings:
 - `DUET_DEMO_IDLE_MINUTES`: 1–120, default 30. Successful room creation, joining,
   reconnection or moves refresh inactivity. Socket heartbeats do not.
 
-Explicit `memory-demo` skips construction of Firestore/player stores and OAuth;
-no telemetry, feedback persistence or public match posting occurs. Gemini/model
+Explicit `memory-demo` skips construction of Firestore and player-game stores.
+No telemetry, feedback persistence or public match posting occurs. The separate
+[AT Protocol account service](deployment/DUET_OAUTH_PRODUCTION.md) can be
+enabled on the same server with its own private persistent database. Gemini/model
 credentials are unnecessary. The browser uses the existing fixed PIXIE help.
 Unset storage mode retains the existing Firestore path; `firestore` is also valid.
 Other mode names fail startup rather than silently selecting a backend.

@@ -14,7 +14,7 @@ function replaceSection(html, id, replacement) {
     return html.replace(pattern, replacement);
 }
 
-function renderDemoPage(html) {
+function renderDemoPage(html, { signInEnabled = false } = {}) {
     html = html.replace('class="duet-game"', 'class="duet-game duet-demo"');
     html = replaceSection(html, 'realm-intro', `<section class="realm-splash" id="realm-intro" aria-labelledby="demo-title">
 <h1 id="demo-title">DUET · Multiplayer demo</h1><h2>Two players. One veiled battlefield.</h2>
@@ -27,7 +27,9 @@ ${rules}
     html = replaceSection(html, 'current-state', `<section class="release-section" id="current-state">
 <h2>Temporary multiplayer demo</h2><p>This deployment offers Classic room play. Local automated tests cover two rooms, reconnect and a completed match; independent device and screen-reader acceptance remain pending.</p>
 <p><a href="https://github.com/Loptr-Lab/duet-solo-hackathon/issues/70">Acceptance checks</a> · <a href="https://break.loptrlab.com/duet/review.html">Project status</a></p></section>`);
-    html = html.replace(/\s*<a\b[^>]*href="\/signin\.html"[^>]*>[\s\S]*?<\/a>/g, '');
+    if (!signInEnabled) {
+        html = html.replace(/\s*<a\b[^>]*href="\/signin\.html"[^>]*>[\s\S]*?<\/a>/g, '');
+    }
     html = html.replace('<div id="remote-board"></div>', '<div id="remote-board"></div>' + rules);
     return html;
 }

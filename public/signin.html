@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" class="duet-game"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AT Protocol sign-in | DUET</title>
 <link rel="stylesheet" href="./style.css"></head>
-<body><main class="page sign-in-page"><a href="/">Return to DUET</a><h1>Sign in with AT Protocol</h1>
+<body><main class="page sign-in-page"><a href="https://duet.loptrlab.com/">Return to DUET</a><h1>Sign in with AT Protocol</h1>
 <p>Guest remote play does not require sign-in. Signing in does not save game records to your PDS; player-owned match saving is still being implemented.</p>
 <p id="account-status" role="status" aria-live="polite">Checking sign-in availability…</p>
 <form id="signin-form" class="signin-form" action="/auth/atproto/login" method="get" hidden>
@@ -10,28 +10,40 @@
 <button class="btn-primary" type="submit">Continue to account provider</button></form>
 <button id="signout" class="btn-primary" type="button" hidden>Sign out</button>
 <p class="signin-boundary">PIXIE provides fixed DUET game help. It does not receive your account identity, and signing in does not authorize posting, publish anything to your PDS, or connect your identity to a match.</p>
-<p><a href="/">Continue playing DUET</a></p>
+<p><a id="account-service" href="https://duet-multiplayer-production.up.railway.app/signin.html" hidden>Open DUET account sign-in</a></p>
+<p><a href="https://duet.loptrlab.com/">Continue playing DUET</a></p>
 <script>
-const status = document.getElementById('account-status');
+const accountStatus = document.getElementById('account-status');
+const serviceLink = document.getElementById('account-service');
+const authFailed = new URLSearchParams(location.search).get('auth') === 'error';
 const form = document.getElementById('signin-form');
 const signout = document.getElementById('signout');
 async function checkAccount() {
   form.hidden = true; signout.hidden = true;
   try {
     const response = await fetch('/auth/me', { credentials: 'same-origin', cache: 'no-store' });
-    if (response.status === 404) { status.textContent = 'AT Proto sign-in is unavailable on this deployment. The operator must verify OAuth configuration. You can still play as a guest.'; return; }
-    if (response.status === 401) { status.textContent = 'You are signed out. Use your handle to continue.'; form.hidden = false; return; }
+    if (response.status === 404) {
+      const onPlayerSite = location.hostname === 'duet.loptrlab.com';
+      serviceLink.hidden = !onPlayerSite;
+      accountStatus.textContent = onPlayerSite ? 'Continue to the DUET account service to sign in.' : 'AT Protocol sign-in is unavailable on this deployment. Guest play remains available.';
+      return;
+    }
+    if (response.status === 401) {
+      accountStatus.textContent = authFailed ? 'Sign-in could not be completed. Start again with your handle.' : 'You are signed out. Use your handle to continue.';
+      form.hidden = false;
+      return;
+    }
     if (!response.ok) throw new Error('account unavailable');
     const account = await response.json();
     if (account.authenticated !== true) throw new Error('unexpected account response');
-    status.textContent = 'Signed in as ' + (account.handle || 'your AT Proto account') + '. Game records are not yet saved to your PDS.';
+    accountStatus.textContent = 'Signed in as ' + (account.handle || account.did) + '. Game records are not yet saved to your PDS.';
     signout.hidden = false;
-  } catch { status.textContent = 'Could not check your account. Try reloading. Guest play remains available.'; }
+  } catch { accountStatus.textContent = 'Could not check your account. Try reloading. Guest play remains available.'; }
 }
 signout.addEventListener('click', async () => {
   signout.disabled = true;
   try { const response = await fetch('/auth/logout', { method: 'POST', credentials: 'same-origin' }); if (!response.ok) throw new Error('logout failed'); await checkAccount(); }
-  catch { status.textContent = 'Sign-out could not be confirmed. Try again.'; }
+  catch { accountStatus.textContent = 'Sign-out could not be confirmed. Try again.'; }
   finally { signout.disabled = false; }
 });
 checkAccount();

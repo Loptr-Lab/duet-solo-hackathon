@@ -24,11 +24,9 @@ app.use((req, res, next) => {
   next();
 });
 
+let demoHtml;
 if (demoMode) {
-  const html = require('./demoPage.js').renderDemoPage(
-    require('fs').readFileSync(path.join(__dirname, 'public/index.html'), 'utf8')
-  );
-  app.get(['/', '/index.html'], (_req, res) => res.type('html').send(html));
+  app.get(['/', '/index.html'], (_req, res) => res.type('html').send(demoHtml));
 }
 
 app.use(express.static(path.join(__dirname, 'public')));
@@ -62,12 +60,18 @@ if (roomStore && typeof roomStore.verifyAccess === 'function') {
 }
 
 async function startServer() {
-  if (roomStore.db && process.env.ATPROTO_BASE_URL && process.env.ATPROTO_OAUTH_PRIVATE_KEY) {
+  let signInEnabled = false;
+  if (process.env.DUET_AUTH_DB_PATH && process.env.ATPROTO_OAUTH_PRIVATE_KEY) {
+    let store;
     try {
-      const atprotoAuth = await require('./services/atprotoAuth.js').createAtprotoAuth({ db: roomStore.db });
+      store = require('./services/authStore.js').createAuthStore(process.env.DUET_AUTH_DB_PATH);
+      const atprotoAuth = await require('./services/atprotoAuth.js').createAtprotoAuth({ store });
       atprotoAuth.routes(app);
+      httpServer.once('close', () => store.close());
+      signInEnabled = true;
       console.log('AT Protocol OAuth BFF enabled.');
     } catch (err) {
+      store?.close();
       console.error('⚠️ AT Protocol OAuth initialization failed:', err.message);
       console.error('The game server will continue without OAuth until configuration is corrected.');
     }
@@ -75,6 +79,12 @@ async function startServer() {
     console.log('AT Protocol OAuth is not configured; gameplay remains available.');
   }
 
+  if (demoMode) {
+    demoHtml = require('./demoPage.js').renderDemoPage(
+      require('fs').readFileSync(path.join(__dirname, 'public/index.html'), 'utf8'),
+      { signInEnabled }
+    );
+  }
   createGameNamespace(io, roomStore, playerStorage, demo ? demo.options : undefined);
   if (demo) console.log('Memory demo: one process only; matches expire or disappear on restart. No cloud storage or posting.');
   httpServer.listen(PORT, HOST, () => {

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "build:pages": "python3 scripts/build-browser-recovery.py && python3 scripts/build-weaver-site.py && python3 scripts/build-pages.py",
-    "check": "node --check server.js && node --check agentScope.js && node --check gameNamespace.js && node --check roomStore.js && node --check services/storage.js && node --check atprotoPoster.js && node --check services/verifiedProfile.js && node --check services/atprotoAuth.js && node --check demoRuntime.js && node --check demoPage.js",
+    "check": "node --check server.js && node --check agentScope.js && node --check gameNamespace.js && node --check roomStore.js && node --check services/storage.js && node --check atprotoPoster.js && node --check services/verifiedProfile.js && node --check services/atprotoAuth.js && node --check services/authStore.js && node --check demoRuntime.js && node --check demoPage.js",
     "test": "node --test",
     "start:demo": "DUET_STORAGE_MODE=memory-demo node server.js"
   },
