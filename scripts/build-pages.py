@@ -148,6 +148,7 @@ def build() -> None:
         '<!doctype html>\n<html lang="en" class="duet-game">\n<head>\n'
         '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         '<title>DUET project history and development</title>\n'
+        '<meta name="description" content="Explore DUET project history, creative development, experiment records and the context behind the accessible strategy game.">\n'
         '<link rel="stylesheet" href="../../style.css">\n'
         '<link rel="canonical" href="https://duet.loptrlab.com/break/duet/project-info.html">\n'
         '</head>\n<body>\n<a class="skip-link" href="#project-info">Skip to project history</a>\n'
