@@ -271,7 +271,7 @@
         </aside>
     </div>
 
-    <div class="controls">
+    <div class="controls" id="local-command-controls">
         <div class="controls-row command-bar">
             <label for="cmd" class="sr-only">Command (e.g., e2e4 or e4 to query):</label>
             <div class="command-bar-field">
@@ -1836,7 +1836,7 @@
     }
 
     function lockGameControls(locked) {
-        ['game-area', 'visual-board', 'board-access', 'sidebar', 'pixie-onboarding', 'audio-settings', 'command-controls', 'legend'].forEach(id => {
+        ['game-area', 'visual-board', 'board-access', 'sidebar', 'pixie-onboarding', 'audio-settings', 'local-command-controls', 'legend'].forEach(id => {
             const element = document.getElementById(id);
             if (!element) return;
             element.inert = locked;
