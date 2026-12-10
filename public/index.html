@@ -914,7 +914,11 @@
             overlay.classList.remove('hidden');
             overlay.setAttribute('aria-hidden', 'false');
             lockGameControls(true);
-            // Discard the previous player's rendered view, including reconnaissance.
+            // Discard the previous player's rendered view and pending selection.
+            selectedSquare = null;
+            boardCursor = color === 'w' ? 'e2' : 'e7';
+            document.getElementById('cmd').value = '';
+            document.getElementById('board-input-status').textContent = '';
             document.getElementById('visual-board').innerHTML = '';
             const reconStatus = document.getElementById('fog-recon-status');
             reconStatus.hidden = true;
