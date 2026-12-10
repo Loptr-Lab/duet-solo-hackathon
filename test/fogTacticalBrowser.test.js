@@ -15,7 +15,7 @@ const browser = [process.env.CHROME_BIN, 'google-chrome', 'chromium', 'chromium-
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 test('Fog tactical board: real Chromium rendering, input and information boundaries', {
-    timeout: 90000,
+    timeout: 120000,
     skip: !browser && !process.env.CI ? 'Chromium not installed locally' : false,
 }, async () => {
     assert.ok(browser, 'CI must provide a Chromium browser');
@@ -34,12 +34,14 @@ test('Fog tactical board: real Chromium rendering, input and information boundar
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const chrome = spawn(browser, ['--headless', '--no-sandbox', '--disable-dev-shm-usage',
         '--disable-background-networking', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0',
-        '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' });
+        '--user-data-dir=' + profile, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let stderr = '';
+    chrome.stderr.on('data', chunk => { stderr = (stderr + chunk.toString()).slice(-4000); });
     let ws;
     try {
         const portFile = path.join(profile, 'DevToolsActivePort');
-        for (let i = 0; i < 100 && !fs.existsSync(portFile); i++) await sleep(100);
-        assert.ok(fs.existsSync(portFile), 'Chrome DevTools startup');
+        for (let i = 0; i < 300 && !fs.existsSync(portFile) && chrome.exitCode === null; i++) await sleep(100);
+        assert.ok(fs.existsSync(portFile), 'Chrome DevTools startup: exit=' + chrome.exitCode + '\n' + stderr);
         const debugPort = fs.readFileSync(portFile, 'utf8').split('\n')[0];
         const tabs = await (await fetch('http://127.0.0.1:' + debugPort + '/json/list')).json();
         const tab = tabs.find(t => t.type === 'page');
