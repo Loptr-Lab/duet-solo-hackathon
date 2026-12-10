@@ -83,6 +83,7 @@ function publicRoomState(room) {
         turn: room.turn,
         gameOver: room.gameOver,
         winner: room.winner,
+        winCondition: room.winCondition || (room.gameOver ? 'rebirth-control-lost' : null),
         playersConnected: { w: !!room.players.w, b: !!room.players.b },
     };
     if (room.gameOver && room.anonymousMatchId && room.feedbackEnabled !== false) {
@@ -212,6 +213,7 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
                 turn: room.turn,
                 gameOver: room.gameOver,
                 winner: room.winner,
+                winCondition: room.winCondition || null,
                 players: room.players,
                 tokens: room.tokens,
                 createdAt: room.createdAt,
@@ -270,6 +272,7 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
                 turn: 'w',
                 gameOver: false,
                 winner: null,
+                winCondition: null,
                 players: { w: socket.id, b: null },
                 tokens: { w: token, b: null },
                 createdAt: Date.now(),
@@ -375,7 +378,7 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
             }
 
             const moverColor = socket.data.color;
-            if (moverColor !== room.turn) {
+            if (room.players[moverColor] !== socket.id || moverColor !== room.turn) {
                 if (typeof ack === 'function') ack({ ok: false, reason: 'It is not your turn.' });
                 return;
             }
@@ -424,6 +427,7 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
             room.board = result.board;
             room.gameOver = result.gameOver;
             room.winner = result.winner || null;
+            room.winCondition = room.gameOver ? 'rebirth-control-lost' : null;
             room.moveCount = (room.moveCount || 0) + 1;
             room.lastMoveAt = moveTimestamp;
             room.anonymousTelemetry = room.anonymousTelemetry || { veilEvents: 0, promotionEvents: 0, rebirthAdvances: 0 };
@@ -506,6 +510,40 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
             // which have already gone out to the players by this point.
             if (room.gameOver && room.winner && options.postResults !== false) {
                 require('./atprotoPoster.js').postMatchResult({ winner: room.winner });
+            }
+        });
+
+        socket.on('resign_match', async (_payload, ack) => {
+            const roomId = socket.data.roomId;
+            const color = socket.data.color;
+            const room = roomId && await getRoom(roomId);
+            const reply = result => { if (typeof ack === 'function') ack(result); };
+            if (!room || !['w', 'b'].includes(color) || room.players[color] !== socket.id) {
+                return reply({ ok: false, reason: 'Only the current owner of a seat can resign.' });
+            }
+            if (room.gameOver) return reply({ ok: false, reason: 'Game is already over.', state: publicRoomState(room) });
+            if (!room.players.w || !room.players.b) return reply({ ok: false, reason: 'Both players must join before resigning.' });
+            room.gameOver = true;
+            room.winner = color === 'w' ? 'b' : 'w';
+            room.winCondition = 'resignation';
+            const completedAt = Date.now();
+            await persist(roomId, room);
+            const state = publicRoomState(room);
+            reply({ ok: true, state });
+            io.to(roomId).emit('state_update', { state });
+            // Same anonymous completion contract; no public posting on resignation.
+            if (playerStorage && typeof playerStorage.saveAnonymousCompletedGame === 'function') {
+                Promise.resolve(playerStorage.saveAnonymousCompletedGame({
+                    schemaVersion: 'anonymous-playtest.v1',
+                    anonymousMatchId: room.anonymousMatchId,
+                    completedAt,
+                    durationMs: Math.max(0, completedAt - room.createdAt),
+                    moveCount: room.moveCount || 0,
+                    fogMode: false,
+                    winner: room.winner,
+                    winCondition: 'resignation',
+                    ...(room.anonymousTelemetry || { veilEvents: 0, promotionEvents: 0, rebirthAdvances: 0 }),
+                })).catch(err => console.error('Resignation summary failed:', err.message));
             }
         });
 
