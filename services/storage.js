@@ -75,12 +75,13 @@ function createPlayerStorage() {
         }
     }
 
-    async function finalizeMatchLog(roomId, winner) {
+    async function finalizeMatchLog(roomId, winner, winCondition = 'rebirth-control-lost') {
         if (!db) return;
         try {
             await db.collection(MATCH_LOGS_COLLECTION).doc(roomId).update({
                 completedAt: Date.now(),
                 winner,
+                winCondition,
             });
         } catch (err) {
             console.error(`Error finalizing matchLog ${roomId}:`, err.message);

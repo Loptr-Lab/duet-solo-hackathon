@@ -83,3 +83,37 @@ test('two players create, join, finish a match, and receive a final state', asyn
   assert.match(rejected.reason, /already over/);
   assert.equal(game.rooms[created.roomId].gameOver, true);
 });
+
+test('resignation requires a current seat and an opponent, persists once, and blocks moves', async () => {
+  const persisted = new Map(), emissions = [], summaries = [];
+  const io = { on(event, handler) { if (event === 'connection') this.connect = handler; },
+    to(roomId) { return { emit(event, payload) { emissions.push({ roomId, event, payload }); } }; } };
+  const game = createGameNamespace(io, {
+    async saveRoom(id, state) { persisted.set(id, structuredClone(state)); },
+    async loadRoom(id) { return persisted.get(id) || null; },
+  }, { async saveAnonymousCompletedGame(summary) { summaries.push(summary); } }, { postResults: false });
+  const white = socket('white'), black = socket('black'), outsider = socket('outsider'), replacement = socket('replacement');
+  for (const player of [white, black, outsider, replacement]) io.connect(player);
+  const created = await white.request('create_room', {});
+  assert.equal((await white.request('resign_match', {})).ok, false);
+  assert.equal((await outsider.request('resign_match', {})).ok, false);
+  const joined = await black.request('join_room', { roomId: created.roomId });
+  assert.equal(joined.ok, true);
+  assert.equal((await replacement.request('rejoin_room', { roomId: created.roomId, color: 'b', reconnectToken: joined.reconnectToken })).ok, true);
+  assert.equal((await black.request('resign_match', {})).ok, false);
+  const before = structuredClone(game.rooms[created.roomId].board);
+  const result = await replacement.request('resign_match', { color: 'w' });
+  assert.equal(result.ok, true);
+  assert.equal(result.state.winner, 'w');
+  assert.equal(result.state.winCondition, 'resignation');
+  assert.deepEqual(result.state.board, before);
+  assert.equal(persisted.get(created.roomId).winCondition, 'resignation');
+  assert.equal(summaries.length, 1);
+  assert.equal(summaries[0].winCondition, 'resignation');
+  assert.equal(summaries[0].moveCount, 0);
+  assert.equal(summaries[0].roomId, undefined);
+  assert.equal((await white.request('resign_match', {})).ok, false);
+  assert.equal((await white.request('make_move', { from: 'e2', to: 'e4' })).ok, false);
+  assert.equal(summaries.length, 1);
+  assert.equal(emissions.filter(e => e.event === 'state_update').length, 1);
+});

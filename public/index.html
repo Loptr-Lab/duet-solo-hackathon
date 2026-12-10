@@ -127,6 +127,7 @@
                 <input type="text" id="remote-cmd" autocomplete="off" placeholder="e2e4 · move notation">
             </div>
             <button class="btn-primary" onclick="RemoteMode.submitCommand()">Execute</button>
+            <button type="button" class="btn-primary" id="remote-resign-btn" onclick="RemoteMode.resign()" disabled>Resign</button>
         </div>
     </div>
 
@@ -207,6 +208,7 @@
         <div class="chip-row" role="group" aria-label="Game options">
             <button type="button" class="chip" id="audio-btn" onclick="toggleAudio()" aria-pressed="false">Toggle Audio Cue</button>
             <button type="button" class="chip" id="new-game-btn" onclick="initGame()">New game</button>
+            <button type="button" class="chip" id="resign-btn" onclick="resignLocal()">Resign</button>
             <button type="button" class="chip" id="ds-ai-toggle" aria-pressed="false" onclick="toggleAI()">AI: Off</button>
             <button type="button" class="chip" data-depth="2" onclick="selectDifficulty(2, this)">Easy</button>
             <button type="button" class="chip active" data-depth="3" onclick="selectDifficulty(3, this)">Medium</button>
@@ -992,6 +994,8 @@
             board: GameState.board.map(row => row.map(cell => cell ? { ...cell } : null)),
             turn: GameState.turn,
             gameOver: GameState.gameOver,
+            winner: GameState.winner || null,
+            winCondition: GameState.winCondition || null,
             turnNumber: GameState.turnNumber,
         };
     }
@@ -1016,6 +1020,8 @@
 
         GameState.turn = 'w';
         GameState.gameOver = false;
+        GameState.winner = null;
+        GameState.winCondition = null;
         GameState.turnNumber = 1;
         selectedSquare = null;
         boardCursor = 'e2';
@@ -1089,11 +1095,31 @@
         updatePlayStatus();
     }
 
+    function resignLocal() {
+        if (GameState.gameOver || fogHandoffLocked() || PlaytestCheckpoint.pending || SpectatorConfig.enabled) return false;
+        const color = GameState.turn;
+        if (isAIControlled(color)) return false;
+        const loser = color === 'w' ? 'White' : 'Black';
+        const winner = color === 'w' ? 'Black' : 'White';
+        if (!window.confirm(loser + ' resigns and ' + winner + ' wins. End this match?')) return false;
+        GameState.gameOver = true;
+        GameState.winner = color === 'w' ? 'b' : 'w';
+        GameState.winCondition = 'resignation';
+        selectedSquare = null;
+        document.getElementById('cmd').value = '';
+        renderVisualBoard(createSnapshot());
+        announce(loser + ' resigned. ' + winner + ' wins. The king is expendable. Your right to walk away is not.');
+        updateTurnMeta();
+        document.getElementById('new-game-btn').focus();
+        return true;
+    }
+
     function updatePlayStatus() {
         const status = document.getElementById('play-mode-status');
         if (!status) return;
         const side = GameState.turn === 'w' ? 'White' : 'Black';
-        status.innerText = GameState.gameOver ? 'Game over. Choose New game to play again.'
+        document.getElementById('resign-btn').disabled = GameState.gameOver || fogHandoffLocked() || !!PlaytestCheckpoint.pending || SpectatorConfig.enabled || isAIControlled(GameState.turn);
+        status.innerText = GameState.gameOver ? (GameState.winCondition === 'resignation' ? (GameState.winner === 'w' ? 'White' : 'Black') + ' wins by resignation. Choose New game to play again.' : 'Game over. Choose New game to play again.')
             : SpectatorConfig.enabled ? `Watching computer players. ${side} to move.`
             : isAIControlled(GameState.turn) ? `${side} computer is thinking. Please wait.`
             : isAIControlled('b') ? 'Your turn. You play White; the computer plays Black.'
@@ -1173,7 +1199,7 @@
     }
 
     function submitPlayerIntent(intent, options = {}) {
-        if (PlaytestCheckpoint.pending) return;
+        if (GameState.gameOver || PlaytestCheckpoint.pending) return;
         if (fogHandoffLocked()) {
             announce('Wait for the current player to reveal their view before moving.');
             return;
@@ -1313,6 +1339,8 @@
         const result = checkLossCondition(GameState.board);
         if (result.over && !GameState.gameOver) {
             GameState.gameOver = true;
+            GameState.winner = result.winner;
+            GameState.winCondition = 'rebirth-control-lost';
             const loserName = result.loser === 'w' ? 'White' : 'Black';
             const winnerName = result.winner === 'w' ? 'White' : 'Black';
             announce(`${loserName}'s Rebirth has lost control. ${winnerName} wins.`);
@@ -2914,6 +2942,8 @@ async function sendAgentMessage() {
         turn: 'w',
         gameOver: false,
         winner: null,
+        winCondition: null,
+        resignPending: false,
         selectedSquare: null,
         feedback: null,
         feedbackFinished: false,
@@ -3027,7 +3057,7 @@ async function sendAgentMessage() {
                 RemoteMode._applyState(state);
                 RemoteMode._announce(
                     state.gameOver
-                        ? `Game over. ${state.winner === 'w' ? 'White' : 'Black'} wins.`
+                        ? `Game over. ${state.winner === 'w' ? 'White' : 'Black'} wins${state.winCondition === 'resignation' ? ' by resignation' : ''}.`
                         : `It is now ${state.turn === 'w' ? "White's" : "Black's"} turn.`
                 );
             });
@@ -3079,6 +3109,9 @@ async function sendAgentMessage() {
             RemoteState.turn = state.turn;
             RemoteState.gameOver = state.gameOver;
             RemoteState.winner = state.winner;
+            RemoteState.winCondition = state.winCondition || null;
+            if (state.gameOver) RemoteState.selectedSquare = null;
+            document.getElementById('remote-resign-btn').disabled = state.gameOver || RemoteState.resignPending || !state.playersConnected?.w || !state.playersConnected?.b;
             RemoteState.feedback = state.feedback || null;
             if (state.gameOver) RemoteMode._clearSavedMatch();
             RemoteMode._render();
@@ -3160,6 +3193,21 @@ async function sendAgentMessage() {
             RemoteMode._submitMove(cmd.substring(0, 2), cmd.substring(2, 4));
         },
 
+        async resign() {
+            const button = document.getElementById('remote-resign-btn');
+            if (button.disabled || RemoteState.gameOver || RemoteState.resignPending) return;
+            if (!window.confirm('Resign this match? Your opponent wins.')) return;
+            RemoteState.resignPending = true;
+            button.disabled = true;
+            try {
+                const result = await RemoteState.client.resign();
+                if (!result?.ok) RemoteMode._announce(result?.reason || 'Resignation was not confirmed. Reconnect to check the match.');
+            } finally {
+                RemoteState.resignPending = false;
+                if (RemoteState.client.snapshot) RemoteMode._applyState(RemoteState.client.snapshot);
+            }
+        },
+
         _submitMove(from, to) {
             if (RemoteState.gameOver) { RemoteMode._announce('Game is over.'); return; }
             RemoteState.client.sendMove({ from, to }).then((res) => {
@@ -3197,7 +3245,7 @@ async function sendAgentMessage() {
             const turnMetaEl = document.getElementById('remote-turn-meta');
             if (turnMetaEl) {
                 turnMetaEl.innerText = RemoteState.gameOver
-                    ? `Game over — ${RemoteState.winner === 'w' ? 'White' : 'Black'} wins`
+                    ? `Game over — ${RemoteState.winner === 'w' ? 'White' : 'Black'} wins${RemoteState.winCondition === 'resignation' ? ' by resignation' : ''}`
                     : `${RemoteState.turn === 'w' ? "White" : "Black"} to move` + (RemoteState.myColor ? ` (you are ${RemoteState.myColor === 'w' ? 'White' : 'Black'})` : '');
             }
 

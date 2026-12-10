@@ -83,6 +83,7 @@ function publicRoomState(room) {
         turn: room.turn,
         gameOver: room.gameOver,
         winner: room.winner,
+        winCondition: room.winCondition || (room.gameOver ? 'rebirth-control-lost' : null),
         playersConnected: { w: !!room.players.w, b: !!room.players.b },
     };
     if (room.gameOver && room.anonymousMatchId && room.feedbackEnabled !== false) {
@@ -188,6 +189,14 @@ function cloneBoard(board) {
 // nothing survives in memory except what's reloaded from the store.
 function createGameNamespace(io, roomStore, playerStorage, options = {}) {
     const rooms = {};
+    const committing = new Set();
+    const logWrites = new Map();
+    function enqueueLog(roomId, task) {
+        const previous = logWrites.get(roomId) || Promise.resolve();
+        const next = previous.then(task).catch(err => console.error('Match log write failed:', err.message));
+        logWrites.set(roomId, next);
+        next.finally(() => { if (logWrites.get(roomId) === next) logWrites.delete(roomId); });
+    }
     const touched = new Map();
     const now = options.now || Date.now;
     function expireRooms() {
@@ -212,6 +221,7 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
                 turn: room.turn,
                 gameOver: room.gameOver,
                 winner: room.winner,
+                winCondition: room.winCondition || null,
                 players: room.players,
                 tokens: room.tokens,
                 createdAt: room.createdAt,
@@ -270,6 +280,7 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
                 turn: 'w',
                 gameOver: false,
                 winner: null,
+                winCondition: null,
                 players: { w: socket.id, b: null },
                 tokens: { w: token, b: null },
                 createdAt: Date.now(),
@@ -374,8 +385,12 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
                 return;
             }
 
+            if (committing.has(roomId)) {
+                if (typeof ack === 'function') ack({ ok: false, reason: 'A move is being saved. Retry after the state update.' });
+                return;
+            }
             const moverColor = socket.data.color;
-            if (moverColor !== room.turn) {
+            if (room.players[moverColor] !== socket.id || moverColor !== room.turn) {
                 if (typeof ack === 'function') ack({ ok: false, reason: 'It is not your turn.' });
                 return;
             }
@@ -424,6 +439,7 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
             room.board = result.board;
             room.gameOver = result.gameOver;
             room.winner = result.winner || null;
+            room.winCondition = room.gameOver ? 'rebirth-control-lost' : null;
             room.moveCount = (room.moveCount || 0) + 1;
             room.lastMoveAt = moveTimestamp;
             room.anonymousTelemetry = room.anonymousTelemetry || { veilEvents: 0, promotionEvents: 0, rebirthAdvances: 0 };
@@ -433,7 +449,8 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
             if (!room.gameOver) {
                 room.turn = room.turn === 'w' ? 'b' : 'w';
             }
-            await persist(roomId, room);
+            committing.add(roomId);
+            try { await persist(roomId, room); } finally { committing.delete(roomId); }
 
             if (typeof ack === 'function') ack({ ok: true, state: publicRoomState(room) });
             io.to(roomId).emit('state_update', { state: publicRoomState(room) });
@@ -465,35 +482,33 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
                 // Keep writes ordered inside a detached task: create-before-
                 // append on move one, then append-before-finalize at game end.
                 // The task remains fire-and-forget, so storage never delays play.
-                (async () => {
+                const endSummary = result.gameOver && result.winner ? {
+                    schemaVersion: 'anonymous-playtest.v1',
+                    anonymousMatchId: room.anonymousMatchId,
+                    completedAt: Date.now(),
+                    durationMs: Math.max(0, Date.now() - room.createdAt),
+                    moveCount: room.moveCount,
+                    fogMode: false,
+                    winner: result.winner,
+                    winCondition: 'rebirth-control-lost',
+                    ...room.anonymousTelemetry,
+                } : null;
+                const tokens = { ...room.tokens };
+                enqueueLog(roomId, async () => {
                     if (isFirstMove) {
                         // Legacy match logs support the separately governed,
                         // opt-in player profile roadmap. Anonymous analytics are
                         // written to a distinct collection below.
-                        await playerStorage.createMatchLog(roomId, room.tokens);
+                        await playerStorage.createMatchLog(roomId, tokens);
                     }
                     await playerStorage.appendMove(roomId, moveEntry);
 
-                    if (room.gameOver && room.winner) {
-                        const completedAt = Date.now();
-                        const summary = {
-                            schemaVersion: 'anonymous-playtest.v1',
-                            anonymousMatchId: room.anonymousMatchId,
-                            completedAt,
-                            durationMs: Math.max(0, completedAt - room.createdAt),
-                            moveCount: room.moveCount,
-                            fogMode: false,
-                            winner: room.winner,
-                            winCondition: 'rebirth-control-lost',
-                            ...room.anonymousTelemetry,
-                        };
-                        await playerStorage.finalizeMatchLog(roomId, room.winner);
+                    if (endSummary) {
+                        await playerStorage.finalizeMatchLog(roomId, endSummary.winner, endSummary.winCondition);
                         if (typeof playerStorage.saveAnonymousCompletedGame === 'function') {
-                            await playerStorage.saveAnonymousCompletedGame(summary);
+                            await playerStorage.saveAnonymousCompletedGame(endSummary);
                         }
                     }
-                })().catch((err) => {
-                    console.error(`[telemetry] ordered write failed for ${roomId}:`, err.message);
                 });
             }
             // -------------------------------------------------
@@ -504,8 +519,55 @@ function createGameNamespace(io, roomStore, playerStorage, options = {}) {
             // for "post a real match result." Not awaited: a slow or failed
             // post to Bluesky must never delay or affect the ack/emit above,
             // which have already gone out to the players by this point.
-            if (room.gameOver && room.winner && options.postResults !== false) {
-                require('./atprotoPoster.js').postMatchResult({ winner: room.winner });
+            if (result.gameOver && result.winner && options.postResults !== false) {
+                require('./atprotoPoster.js').postMatchResult({ winner: result.winner });
+            }
+        });
+
+        socket.on('resign_match', async (_payload, ack) => {
+            const roomId = socket.data.roomId;
+            const color = socket.data.color;
+            const room = roomId && await getRoom(roomId);
+            const reply = result => { if (typeof ack === 'function') ack(result); };
+            if (!room || !['w', 'b'].includes(color) || room.players[color] !== socket.id) {
+                return reply({ ok: false, reason: 'Only the current owner of a seat can resign.' });
+            }
+            if (room.gameOver) return reply({ ok: false, reason: 'Game is already over.', state: publicRoomState(room) });
+            if (!room.players.w || !room.players.b) return reply({ ok: false, reason: 'Both players must join before resigning.' });
+            if (committing.has(roomId)) return reply({ ok: false, reason: 'A move is being saved. Retry after the state update.' });
+            room.gameOver = true;
+            room.winner = color === 'w' ? 'b' : 'w';
+            room.winCondition = 'resignation';
+            const completedAt = Date.now();
+            await persist(roomId, room);
+            const state = publicRoomState(room);
+            reply({ ok: true, state });
+            io.to(roomId).emit('state_update', { state });
+            // Queue behind any preceding move logs; never publish a resignation.
+            if (playerStorage) {
+                const tokens = { ...room.tokens };
+                const summary = {
+                    schemaVersion: 'anonymous-playtest.v1',
+                    anonymousMatchId: room.anonymousMatchId,
+                    completedAt,
+                    durationMs: Math.max(0, completedAt - room.createdAt),
+                    moveCount: room.moveCount || 0,
+                    fogMode: false,
+                    winner: room.winner,
+                    winCondition: 'resignation',
+                    ...(room.anonymousTelemetry || { veilEvents: 0, promotionEvents: 0, rebirthAdvances: 0 }),
+                };
+                enqueueLog(roomId, async () => {
+                    if (!summary.moveCount && typeof playerStorage.createMatchLog === 'function') {
+                        await playerStorage.createMatchLog(roomId, tokens);
+                    }
+                    if (typeof playerStorage.finalizeMatchLog === 'function') {
+                        await playerStorage.finalizeMatchLog(roomId, summary.winner, summary.winCondition);
+                    }
+                    if (typeof playerStorage.saveAnonymousCompletedGame === 'function') {
+                        await playerStorage.saveAnonymousCompletedGame(summary);
+                    }
+                });
             }
         });
 

@@ -27,6 +27,11 @@ window.DuetClient = class DuetClient {
     if (result?.state) this._state(result.state);
     return result;
   }
+  async resign() {
+    const result = await this.transport.request('resign_match', {});
+    if (result?.state) this._state(result.state);
+    return result;
+  }
   onStateUpdate(handler) { return this.on('state_update', handler); }
   onError(handler) { return this.on('error', handler); }
   on(event, handler) {

@@ -147,6 +147,7 @@ test('Fog tactical board: real Chromium rendering, input and information boundar
         await Promise.race([exited, sleep(2000)]);
         server.closeAllConnections();
         await new Promise(resolve => server.close(resolve));
-        fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+        // Chromium child processes may finish writing after the parent exits.
+        await fs.promises.rm(profile, { recursive: true, force: true, maxRetries: 15, retryDelay: 200 });
     }
 });

@@ -189,3 +189,31 @@ test('Fog playtest sharing formats player-reviewed notes without leaking withhel
   const visible = game.run(`formatPlaytestFeedbackRecord({ mode:'Fog', attemptedMove:'e4d5', playerChoice:'resolve-current-fog-combat', strategyNote:'', outcomeWithheld:false, result:'Visible damage result.' })`);
   assert.match(visible, /Visible outcome: Visible damage result\./);
 });
+
+test('local Classic resignation cancels safely, records winner and prevents further moves', () => {
+  const game = browserGame();
+  game.run("enterRealm('local'); window.confirm = () => false");
+  assert.equal(game.run('resignLocal()'), false);
+  assert.equal(game.run('GameState.gameOver'), false);
+  game.run("window.confirm = () => true; submitPlayerIntent({type:'MOVE',from:'e2',to:'e4'})");
+  const before = game.run('JSON.stringify(GameState.board)');
+  assert.equal(game.run('resignLocal()'), true);
+  assert.equal(game.run('GameState.winner'), 'w');
+  assert.equal(game.run('GameState.winCondition'), 'resignation');
+  game.run("window.Duet.move('e7','e5')");
+  assert.equal(game.run('JSON.stringify(GameState.board)'), before);
+  assert.equal(game.run('resignLocal()'), false);
+  game.run('initGame()');
+  assert.equal(game.run('GameState.gameOver'), false);
+  assert.equal(game.run('GameState.winCondition'), null);
+});
+test('Fog resignation cannot occur during handoff and does not reveal enemy pieces', () => {
+  const game = browserGame();
+  game.run("enterRealm('local'); window.confirm = () => true; toggleFogMode()");
+  assert.equal(game.run('resignLocal()'), false);
+  game.run('dismissPassOverlay()');
+  const before = game.run("JSON.stringify(window.Duet.getState().board)");
+  assert.equal(game.run('resignLocal()'), true);
+  assert.equal(game.run('GameState.winner'), 'b');
+  assert.equal(game.run("JSON.stringify(window.Duet.getState().board)"), before);
+});
