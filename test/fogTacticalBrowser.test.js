@@ -90,7 +90,7 @@ test('Fog tactical board: real Chromium rendering, input and information boundar
             await evaluate("document.getElementById('pass-overlay-btn').click()");
             const before = await evaluate("JSON.stringify(Duet.getState())");
             for (const angle of [0, 15, 22, 30, 0, 22]) {
-                const result = await evaluate("(() => { const tilt = document.getElementById('fog-tilt'); tilt.value = '" + angle + "'; tilt.dispatchEvent(new Event('change')); const b = document.getElementById('visual-board'); b.scrollIntoView({block:'center'}); const tile = b.querySelector('[data-square=e4]'); return { count:b.children.length, tilt:getComputedStyle(b).transform, height:getComputedStyle(tile).transform, state:JSON.stringify(Duet.getState()), hiddenPieces:[...b.querySelectorAll('.fog-unexplored')].some(s=>s.querySelector('.piece-token')), marker:b.querySelectorAll('.fog-level-marker').length }; })()");
+                const result = await evaluate("(() => { const tilt = document.getElementById('fog-tilt'); tilt.value = '" + angle + "'; tilt.dispatchEvent(new Event('change')); const b = document.getElementById('visual-board'); b.scrollIntoView({block:'center',behavior:'instant'}); const tile = b.querySelector('[data-square=e4]'); return { count:b.children.length, tilt:getComputedStyle(b).transform, height:getComputedStyle(tile).transform, state:JSON.stringify(Duet.getState()), hiddenPieces:[...b.querySelectorAll('.fog-unexplored')].some(s=>s.querySelector('.piece-token')), marker:b.querySelectorAll('.fog-level-marker').length }; })()");
                 assert.equal(result.count, 64);
                 assert.equal(result.state, before, 'changing camera does not mutate state');
                 assert.equal(result.hiddenPieces, false);
@@ -99,12 +99,12 @@ test('Fog tactical board: real Chromium rendering, input and information boundar
                 assert.equal(result.height === 'none', angle === 0);
             }
             // Real hit test at every tile centre, including raised terraces, then real pointer events.
-            const hit = await evaluate("(() => {const b=document.getElementById('visual-board'); b.scrollIntoView({block:'center'});return [...b.children].map(s=>{const r=s.getBoundingClientRect(); const x=r.left+r.width/2,y=r.top+r.height/2; const h=document.elementFromPoint(x,y)?.closest('[data-square]');return {sq:s.dataset.square,x,y,hit:h?.dataset.square};});})()");
+            const hit = await evaluate("(() => {const b=document.getElementById('visual-board'); b.scrollIntoView({block:'center',behavior:'instant'});return [...b.children].map(s=>{const r=s.getBoundingClientRect(); const x=r.left+r.width/2,y=r.top+r.height/2; const h=document.elementFromPoint(x,y)?.closest('[data-square]');return {sq:s.dataset.square,x,y,hit:h?.dataset.square};});})()");
             assert.equal(hit.length, 64);
             assert.deepEqual(hit.filter(h => h.hit !== h.sq).map(h => h.sq + ':' + h.hit), [], 'every square must remain individually hittable at ' + width);
             await evaluate("document.getElementById('fog-recon').click()");
             const tap = async sq => {
-                const point = await evaluate("(() => {const b=document.getElementById('visual-board');b.scrollIntoView({block:'center'});const r=b.querySelector('[data-square=" + sq + "]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()");
+                const point = await evaluate("(() => {const b=document.getElementById('visual-board');b.scrollIntoView({block:'center',behavior:'instant'});const r=b.querySelector('[data-square=" + sq + "]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()");
                 await call('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1 });
                 await call('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', clickCount: 1 });
             };
@@ -128,6 +128,8 @@ test('Fog tactical board: real Chromium rendering, input and information boundar
             assert.equal(await evaluate("Duet.getState().handoff"), true);
             assert.equal(await evaluate("Duet.getState().turn"), 'w');
             await evaluate("document.getElementById('pass-overlay-btn').click()");
+            // Reset so the advanced e4 pawn cannot independently see d7.
+            await evaluate("Duet.reset();document.getElementById('pass-overlay-btn').click()");
             // A synthetic visibility fixture isolates last-known enemy data from the live board.
             const stale = await evaluate("(() => {GameState.board[4][3]={type:'r',color:'w',hp:28,maxHp:28};GameState.board[1][3]={type:'q',color:'b',hp:40,maxHp:40};refreshFogState();if(fogStateFor('w',1,3)!=='visible')throw Error('fixture not visible');GameState.board[4][3]=null;GameState.board[1][3]={type:'b',color:'b',hp:20,maxHp:20};refreshFogState();selectedSquare='e2';renderVisualBoard(createSnapshot());const s=document.querySelector('#visual-board [data-square=d7]');return {knowledge:Duet.query('d7').knowledge, type:Duet.query('d7').piece?.type, text:s.querySelector('.piece-token')?.innerText, hp:!!s.querySelector('.hp-badge'), vision:!!s.querySelector('.fog-vision-marker')};})()");
             assert.deepEqual(stale, { knowledge: 'stale', type: 'q', text: '♕', hp: false, vision: false });
