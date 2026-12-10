@@ -85,9 +85,10 @@ test('Fog tactical board: real Chromium rendering, input and information boundar
             const initial = await evaluate("({ squares: document.querySelectorAll('#visual-board .sq').length, controls: document.getElementById('fog-view-controls').hidden, tilt: getComputedStyle(document.getElementById('visual-board')).transform })");
             assert.deepEqual(initial, { squares: 64, controls: true, tilt: 'none' });
             await evaluate("document.getElementById('fog-mode-toggle').click()");
-            const handoff = await evaluate("({ count: document.querySelectorAll('#visual-board .sq').length, locked: document.getElementById('game-area').inert, state: Duet.getState().handoff, focus: document.activeElement.id })");
+            const handoff = await evaluate("({ count: document.querySelectorAll('#visual-board .sq').length, locked: document.getElementById('game-area').inert && document.getElementById('local-command-controls').inert, state: Duet.getState().handoff, focus: document.activeElement.id })");
             assert.deepEqual(handoff, { count: 0, locked: true, state: true, focus: 'pass-overlay-btn' });
             await evaluate("document.getElementById('pass-overlay-btn').click()");
+            assert.equal(await evaluate("document.getElementById('local-command-controls').inert"), false);
             const before = await evaluate("JSON.stringify(Duet.getState())");
             for (const angle of [0, 15, 22, 30, 0, 22]) {
                 const result = await evaluate("(() => { const tilt = document.getElementById('fog-tilt'); tilt.value = '" + angle + "'; tilt.dispatchEvent(new Event('change')); const b = document.getElementById('visual-board'); b.scrollIntoView({block:'center',behavior:'instant'}); const tile = b.querySelector('[data-square=e4]'); return { count:b.children.length, tilt:getComputedStyle(b).transform, height:getComputedStyle(tile).transform, state:JSON.stringify(Duet.getState()), hiddenPieces:[...b.querySelectorAll('.fog-unexplored')].some(s=>s.querySelector('.piece-token')), marker:b.querySelectorAll('.fog-level-marker').length }; })()");
