@@ -1280,3 +1280,25 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 :where(html.duet-game) #audio-settings input[type=range]{background:transparent;border:0}
 :where(html.duet-game) .lobby-join{gap:16px !important}
 :where(html.duet-game) #pass-overlay[role=dialog]{padding:clamp(12px,3vw,32px)}
+
+/* Fog tactical view: fixed user-controlled perspective, existing visibility and board.
+   public/style.css is authoritative; generated copies remain synchronized. */
+:where(html.duet-game) #fog-view-controls[hidden],
+:where(html.duet-game) #fog-recon-status[hidden]{display:none}
+:where(html.duet-game) #fog-view-controls{flex:1 0 100%;min-width:0;max-width:100%;margin:8px 0;padding:12px;border:1px solid #777;color:#fff;font-size:var(--duet-reading-size)}
+:where(html.duet-game) #fog-view-controls legend{padding:0 6px;color:var(--amber-light);font-weight:700}
+:where(html.duet-game) #fog-view-controls select{min-height:44px;max-width:100%;margin:4px 12px 4px 4px;padding:6px 10px;background:#080808;color:#fff;border:1px solid #c2c2c2;font:inherit}
+:where(html.duet-game) .fog-recon-label{display:inline-flex;align-items:center;min-height:44px;gap:8px;cursor:pointer}
+:where(html.duet-game) #fog-recon{width:24px;height:24px;flex:none}
+:where(html.duet-game) #fog-view-legend,:where(html.duet-game) #fog-recon-status{margin:8px 0 0;line-height:1.5;color:#e0e0e0}
+:where(html.duet-game) #visual-board.fog-tactical{transform:perspective(1100px) rotateX(var(--fog-tilt,0deg));transform-origin:center;transform-style:preserve-3d;transition:none}
+:where(html.duet-game) #visual-board.fog-tactical .sq{transform:translateZ(var(--terrain-rise,0px));transition:none}
+:where(html.duet-game) #visual-board.fog-tactical .elev-0{--terrain-rise:0px}
+:where(html.duet-game) #visual-board.fog-tactical .elev-1{--terrain-rise:6px}
+:where(html.duet-game) #visual-board.fog-tactical .elev-2{--terrain-rise:12px}
+:where(html.duet-game) #visual-board.fog-tactical .elev-3{--terrain-rise:18px}
+:where(html.duet-game) .fog-level-marker,:where(html.duet-game) .fog-vision-marker{position:absolute;top:1px;z-index:3;pointer-events:none;font:700 clamp(9px,1.4vw,13px)/1.1 var(--font-mono,monospace);color:#fff;background:#080808;padding:1px 2px;border:1px solid #b8b8b8}
+:where(html.duet-game) .fog-level-marker{left:1px}
+:where(html.duet-game) .fog-vision-marker{right:1px;border:1px solid #d4a853}
+@media(prefers-reduced-motion:reduce){:where(html.duet-game) #visual-board.fog-tactical,:where(html.duet-game) #visual-board.fog-tactical .sq{animation:none;transition:none}}
+@media(forced-colors:active){:where(html.duet-game) .fog-level-marker,:where(html.duet-game) .fog-vision-marker{color:CanvasText;background:Canvas;border:1px solid CanvasText}}

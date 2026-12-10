@@ -214,6 +214,19 @@
             <button type="button" class="chip" id="spectator-toggle" onclick="toggleSpectator()">Spectate</button>
             <button type="button" class="chip" id="fog-mode-toggle" onclick="toggleFogMode()">Fog Mode: Off</button>
         </div>
+        <fieldset id="fog-view-controls" class="fog-view-controls" hidden>
+            <legend>Fog tactical view</legend>
+            <label for="fog-tilt">Board angle</label>
+            <select id="fog-tilt" onchange="setFogView()">
+                <option value="0">Flat — 2D</option>
+                <option value="15">Tactical — 15°</option>
+                <option value="22">Tactical — 22°</option>
+                <option value="30">Tactical — 30°</option>
+            </select>
+            <label class="fog-recon-label"><input type="checkbox" id="fog-recon" onchange="setFogView()"> Selected-piece vision</label>
+            <p id="fog-view-legend">Terrain rises from level 0 to 3. Black = unexplored; hatched = last known; outlined V = selected piece's visible coverage.</p>
+            <p id="fog-recon-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+        </fieldset>
         <div class="turn-meta" id="turn-meta" aria-hidden="true">Move 1 &middot; White</div>
     </div>
 
@@ -258,7 +271,7 @@
         </aside>
     </div>
 
-    <div class="controls">
+    <div class="controls" id="local-command-controls">
         <div class="controls-row command-bar">
             <label for="cmd" class="sr-only">Command (e.g., e2e4 or e4 to query):</label>
             <div class="command-bar-field">
@@ -406,6 +419,7 @@
         <p>The board rises from a height of 0 on each side's home rank to a height of 3 across the center two
         ranks, like the terraced board this mode is modeled on. Terrain affects sight and combat, not movement —
         pieces still move exactly as in classic chess, including Veiled pieces' one-square restriction.</p>
+        <p>Use the Fog tactical view to choose a flat or tilted board. Selected-piece vision highlights only squares that piece can currently see. The angle and overlay do not change moves, combat or visibility; terrain levels are public map information, not enemy intelligence.</p>
         <h3>Vision &amp; Fog of War</h3>
         <p>Each piece sees a radius of squares: 2 for Pawns, 3 for standard pieces, 4 for Rebirth and Death (drops
         by 1 while Veiled). Standing on higher ground extends that radius by 1 square for every level you're above
@@ -717,6 +731,7 @@
     }
 
     const FogMode = { enabled: false };
+    const FogView = { tilt: 0, recon: false };
     let elevationGrid = null;
     let visionMaps = { w: new Set(), b: new Set() };
     let exploredMaps = { w: new Set(), b: new Set() };
@@ -741,29 +756,91 @@
         return 3;
     }
 
+    // One visibility calculation for the rules and the selected-piece overlay.
+    function computePieceVision(p, r, c) {
+        const visible = new Set();
+        let radius = baseVisionRadius(p.type);
+        if (p.veiled) radius = Math.max(1, radius - 1);
+        const viewerElev = elevationGrid[r][c];
+        for (let tr = 0; tr < 8; tr++) {
+            for (let tc = 0; tc < 8; tc++) {
+                const dist = Math.max(Math.abs(tr - r), Math.abs(tc - c));
+                const targetElev = elevationGrid[tr][tc];
+                const bonus = Math.max(0, viewerElev - targetElev);
+                const blockedByHeight = targetElev > viewerElev && dist > 1;
+                if (!blockedByHeight && dist <= radius + bonus) {
+                    visible.add(tr + ',' + tc);
+                }
+            }
+        }
+        return visible;
+    }
+
     function computeVisionForColor(color) {
         const visible = new Set();
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
                 const p = GameState.board[r][c];
                 if (!p || p.color !== color) continue;
-                let radius = baseVisionRadius(p.type);
-                if (p.veiled) radius = Math.max(1, radius - 1);
-                const viewerElev = elevationGrid[r][c];
-                for (let tr = 0; tr < 8; tr++) {
-                    for (let tc = 0; tc < 8; tc++) {
-                        const dist = Math.max(Math.abs(tr - r), Math.abs(tc - c));
-                        const targetElev = elevationGrid[tr][tc];
-                        const bonus = Math.max(0, viewerElev - targetElev);
-                        const blockedByHeight = targetElev > viewerElev && dist > 1;
-                        if (!blockedByHeight && dist <= radius + bonus) {
-                            visible.add(tr + ',' + tc);
-                        }
-                    }
-                }
+                computePieceVision(p, r, c).forEach(key => visible.add(key));
             }
         }
         return visible;
+    }
+
+    function syncFogViewControls() {
+        const controls = document.getElementById('fog-view-controls');
+        const board = document.getElementById('visual-board');
+        controls.hidden = !FogMode.enabled;
+        document.getElementById('fog-tilt').value = String(FogView.tilt);
+        document.getElementById('fog-recon').checked = FogView.recon;
+        const tilted = FogMode.enabled && FogView.tilt > 0;
+        board.classList.toggle('fog-tactical', tilted);
+        board.style.setProperty('--fog-tilt', tilted ? FogView.tilt + 'deg' : '0deg');
+    }
+
+    function setFogView() {
+        if (!FogMode.enabled || fogHandoffLocked() || PlaytestCheckpoint.pending) {
+            syncFogViewControls();
+            return;
+        }
+        const tilt = Number(document.getElementById('fog-tilt').value);
+        FogView.tilt = [0, 15, 22, 30].includes(tilt) ? tilt : 0;
+        FogView.recon = document.getElementById('fog-recon').checked;
+        syncFogViewControls();
+        renderVisualBoard(createSnapshot());
+    }
+
+    function selectedFogCoverage(snapshot) {
+        const status = document.getElementById('fog-recon-status');
+        const enabled = FogMode.enabled && FogView.recon && !fogHandoffLocked();
+        status.hidden = !enabled;
+        const coverage = new Set();
+        const updateStatus = message => {
+            if (status.textContent !== message) status.textContent = message;
+        };
+        if (!enabled) { updateStatus(''); return coverage; }
+        const coords = selectedSquare ? parseSquare(selectedSquare) : null;
+        if (!coords || fogStateFor(snapshot.turn, coords.r, coords.c) !== 'visible') {
+            updateStatus('Select one of your pieces to inspect its vision.');
+            return coverage;
+        }
+        const p = snapshot.board[coords.r][coords.c];
+        if (!p || p.color !== snapshot.turn) {
+            updateStatus('Select one of your pieces to inspect its vision.');
+            return coverage;
+        }
+        computePieceVision(p, coords.r, coords.c).forEach(key => {
+            const [r, c] = key.split(',').map(Number);
+            if (fogStateFor(snapshot.turn, r, c) === 'visible') coverage.add(key);
+        });
+        const radius = Math.max(1, baseVisionRadius(p.type) - (p.veiled ? 1 : 0));
+        updateStatus(selectedSquare + ' ' + getPieceName(p.type) + ': elevation ' +
+            elevationGrid[coords.r][coords.c] + ', base vision ' + radius +
+            ', currently sees ' + coverage.size + ' squares including its own. ' +
+            (p.veiled ? 'Veiled: vision reduced. ' : '') +
+            'Higher ground extends sight and blocks uphill vision.');
+        return coverage;
     }
 
     function refreshFogState() {
@@ -789,6 +866,8 @@
 
     function toggleFogMode() {
         FogMode.enabled = !FogMode.enabled;
+        if (!FogMode.enabled) { FogView.tilt = 0; FogView.recon = false; }
+        syncFogViewControls();
         const btn = document.getElementById('fog-mode-toggle');
         if (btn) { btn.innerText = FogMode.enabled ? 'Fog Mode: On' : 'Fog Mode: Off'; btn.classList.toggle('active', FogMode.enabled); }
         const aiChip = document.getElementById('ds-ai-toggle');
@@ -805,20 +884,21 @@
     }
 
     function reportSquareContents(sq, coords, stale, color) {
+        const terrain = FogMode.enabled ? ' Terrain level ' + elevationGrid[coords.r][coords.c] + '.' : '';
         if (stale) {
             const snap = lastKnownSnapshot[color][coords.r + ',' + coords.c];
-            if (!snap) { announce(`${sq} was last seen empty. It may have changed since.`); return; }
+            if (!snap) { announce(`${sq} was last seen empty. It may have changed since.${terrain}`); return; }
             const colorName = snap.color === 'w' ? 'White' : 'Black';
-            announce(`${sq} was last seen with ${colorName} ${getPieceName(snap.type)}. This information may be stale.`);
+            announce(`${sq} was last seen with ${colorName} ${getPieceName(snap.type)}. This information may be stale.${terrain}`);
             return;
         }
         let piece = GameState.board[coords.r][coords.c];
-        if (!piece) { announce(`${sq} is empty.`); return; }
+        if (!piece) { announce(`${sq} is empty.${terrain}`); return; }
         let colorName = piece.color === 'w' ? 'White' : 'Black';
         let typeName = getPieceName(piece.type);
         let status = piece.veiled ? " (Veiled)" : "";
         let hpInfo = FogMode.enabled && piece.hp !== undefined && piece.hp !== Infinity ? `, ${Math.max(0, piece.hp)}/${piece.maxHp} HP` : "";
-        announce(`${sq} has ${colorName} ${typeName}${status}${hpInfo}.`);
+        announce(`${sq} has ${colorName} ${typeName}${status}${hpInfo}.${terrain}`);
     }
 
     function showPassOverlay(color) {
@@ -834,6 +914,15 @@
             overlay.classList.remove('hidden');
             overlay.setAttribute('aria-hidden', 'false');
             lockGameControls(true);
+            // Discard the previous player's rendered view and pending selection.
+            selectedSquare = null;
+            boardCursor = color === 'w' ? 'e2' : 'e7';
+            document.getElementById('cmd').value = '';
+            document.getElementById('board-input-status').textContent = '';
+            document.getElementById('visual-board').innerHTML = '';
+            const reconStatus = document.getElementById('fog-recon-status');
+            reconStatus.hidden = true;
+            reconStatus.textContent = '';
             if (gainNode && audioCtx) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
             document.getElementById('pass-overlay-btn').focus();
         }
@@ -1068,7 +1157,7 @@
             const state = fogStateFor(GameState.turn, coords.r, coords.c);
             if (state === 'visible') { reportSquareContents(sq, coords, false, GameState.turn); return; }
             if (state === 'stale') { reportSquareContents(sq, coords, true, GameState.turn); return; }
-            announce(`${sq} is unexplored. You have no information on it.`);
+            announce(`${sq} is unexplored. You have no piece information on it. Terrain level ${elevationGrid[coords.r][coords.c]}.`);
             return;
         }
 
@@ -1747,7 +1836,7 @@
     }
 
     function lockGameControls(locked) {
-        ['game-area', 'visual-board', 'board-access', 'sidebar', 'pixie-onboarding', 'audio-settings', 'command-controls', 'legend'].forEach(id => {
+        ['game-area', 'visual-board', 'board-access', 'sidebar', 'pixie-onboarding', 'audio-settings', 'local-command-controls', 'legend'].forEach(id => {
             const element = document.getElementById(id);
             if (!element) return;
             element.inert = locked;
@@ -2005,6 +2094,8 @@
     function renderVisualBoard(snapshot) {
         let container = document.getElementById('visual-board');
         container.innerHTML = '';
+        if (fogHandoffLocked()) return;
+        const coverage = selectedFogCoverage(snapshot);
 
         let enemyRebirth = null;
         let myDeath = null;
@@ -2071,7 +2162,14 @@
 
                 let fogState = 'visible';
                 if (FogMode.enabled) {
-                    div.classList.add('elev-' + elevationGrid[r][c]);
+                    const level = elevationGrid[r][c];
+                    div.classList.add('elev-' + level);
+                    if (c === 0) {
+                        const marker = document.createElement('span');
+                        marker.className = 'fog-level-marker';
+                        marker.textContent = 'L' + level;
+                        div.appendChild(marker);
+                    }
                     fogState = fogStateFor(snapshot.turn, r, c);
                     if (fogState === 'unexplored') div.classList.add('fog-unexplored');
                     if (fogState === 'stale') div.classList.add('fog-stale');
@@ -2103,6 +2201,13 @@
                     }
                     div.appendChild(token);
                     if (p.veiled) div.classList.add('veiled');
+                }
+
+                if (fogState === 'visible' && coverage.has(r + ',' + c)) {
+                    const marker = document.createElement('span');
+                    marker.className = 'fog-vision-marker';
+                    marker.textContent = 'V';
+                    div.appendChild(marker);
                 }
 
                 if (fogState === 'visible' && legalTargets.includes(sq)) {
