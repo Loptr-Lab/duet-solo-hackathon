@@ -74,4 +74,20 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(signIn, /Account sign-in is unavailable here/);
     assert.match(signIn, /href="\/">Return to DUET/);
     assert.doesNotMatch(signIn, /<form\b|<script\b|\/auth\//);
+    const threshold = fs.readFileSync(path.join(site, 'weaver', 'threshold', 'index.html'), 'utf8');
+    const weaver = fs.readFileSync(path.join(site, 'weaver', 'index.html'), 'utf8');
+    assert.match(weaver, /href="\/weaver\/threshold\/"/);
+    assert.match(threshold, /<h1>The Threshold Library<\/h1>/);
+    assert.equal([...threshold.matchAll(/<article class="card" id="room-\d+">/g)].length, 12);
+    assert.match(threshold, /href="\.\.\/\.\.\/style\.css"/);
+    assert.doesNotMatch(threshold, /<form\b|<script\b|<style\b|\sstyle\s*=/i);
+    assert.match(threshold, /no account required/);
+    assert.match(threshold, /https:\/\/loptr-lab\.github\.io\/training\/threshold\.html/);
+    assert.match(threshold, /https:\/\/loptr-lab\.github\.io\/training\/threshold-book-club\.html/);
+    assert.match(threshold, /https:\/\/github\.com\/ibloud\/character-training\/blob\/main\/practice\.html/);
+    assert.match(threshold, /separate reading-to-performance book club/);
+    assert.match(threshold, /does not maintain another reading list/);
+    assert.doesNotMatch(threshold, /Altered Carbon|Ancillary Justice|Children of Time|MyBibliotheca/);
+    assert.match(threshold, /does not change the four-player rules/);
+
 });
