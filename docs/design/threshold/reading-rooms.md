@@ -25,3 +25,12 @@ Proposed character-specific shelves within one public, spoiler-safe library. A r
 - [MyBibliotheca](https://mybibliotheca.org/) is a previously identified optional book-club resource; no synchronization or integration is asserted.
 
 Modern titles are bibliographic suggestions only; do not reproduce copyrighted text. Read individual works before using them as evidence; 52 Aces is a discovery source. No unpublished manuscripts, private participant records or confidential narrative reveals are copied here. No claim all suggested books have been read.
+
+## Comparative study: office, creator and archive
+
+- [Piers Anthony — Incarnations of Immortality](https://www.penguinrandomhouse.com/series/INC/incarnations-of-immortality/), beginning with *On a Pale Horse*: cosmic responsibility as an office, and the tension between officeholder, duty and desire.
+- [John August on The Nines](https://cinema.usc.edu/news/article.cfm?id=9675): the responsibilities of creators toward their creations. This is already named as a formal influence in [Battle the Beast's authorial-intent record](https://github.com/ibloud/battle-the-beast/blob/main/docs/AUTHORIAL_INTENT_AND_IP_BOUNDARIES.md).
+- *The Magicians* (Syfy), S1 E10, Homecoming: comparative archive ethics, not a rule or character transferred to original IP. Its library cautions against reading one's own record; the independent Threshold interpretation explores bounded access to knowledge, incomplete information and stewardship. No literal archive mechanism or plot spoiler is published here.
+- *Meet Joe Black* (1998): how affection challenges the exercise of cosmic responsibility. Comparative film study only.
+
+These are author-identified formative influences, not newly discovered collaborators or licensed adaptations. No private plot sequence, borrowed character, or current rules change is implied.
