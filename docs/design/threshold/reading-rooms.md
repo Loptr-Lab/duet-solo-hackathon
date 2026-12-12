@@ -21,7 +21,7 @@ Proposed character-specific shelves within one public, spoiler-safe library. A r
 
 - [52 Aces — credited external bibliography](https://52aces.com/reading-list/): learning and memory, systems, strategy, competition and games.
 - [Dueling systems](../dueling-systems.md): existing Sufi Tariqah roster, Systems Quartet (Cannon, Coulter, Veblen, Fresco), *Characteristics of Games*, *Rules of Play*, *Root*, *Pandemic*, Pollack and Schell. Keep original collaborator's deck design decisions open.
-- [The Mabinogion](https://www.gutenberg.org/ebooks/19976), [Prose Edda](https://en.wikisource.org/wiki/The_Prose_Edda_(1916_translation_by_Arthur_Gilchrist_Brodeur)/Gylfaginning), [Ovid book X](https://www.gutenberg.org/cache/epub/26073/Met_VIII-XI.html), [Paradise Lost](https://www.gutenberg.org/ebooks/20), [Egyptian Museum, Cairo](https://egyptianmuseumcairo.eg/artefacts/).
+- [The Mabinogion](https://www.gutenberg.org/ebooks/5160), [Prose Edda](https://en.wikisource.org/wiki/The_Prose_Edda_(1916_translation_by_Arthur_Gilchrist_Brodeur)/Gylfaginning), [Ovid book X](https://www.gutenberg.org/cache/epub/26073/Met_VIII-XI.html), [Paradise Lost](https://www.gutenberg.org/ebooks/20), [Metropolitan Museum of Art: Book of the Dead for Nauny](https://www.metmuseum.org/art/collection/search/548344).
 - [MyBibliotheca](https://mybibliotheca.org/) is a previously identified optional book-club resource; no synchronization or integration is asserted.
 
 Modern titles are bibliographic suggestions only; do not reproduce copyrighted text. Read individual works before using them as evidence; 52 Aces is a discovery source. No unpublished manuscripts, private participant records or confidential narrative reveals are copied here. No claim all suggested books have been read.
