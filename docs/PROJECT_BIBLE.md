@@ -16,6 +16,8 @@
 | Canonical game | Veiled Dominion; Death and Rebirth | Four-player, 14×14 game. Death and Rebirth belong to its narrative and game continuity. Only its own GDD and rulebook govern current four-player rules. | [Canon and continuity](https://github.com/Loptr-Lab/veiled-dominion-engine/blob/main/docs/CANON_AND_CONTINUITY.md) |
 | External research | Ace Eddleman's 52 Aces reading list | A curated bibliography for study and design questions; not a Loptr Lab project, contributor commitment, endorsement, mechanic, or canon source. | [52 Aces reading list](https://52aces.com/reading-list/) |
 
+The [Threshold study](design/threshold/README.md) adds a spoiler-safe library and Guardian study within the Weaver layer. It is a research and presentation extension, not a new canonical rules authority.
+
 ## Event and decision sequence
 
 1. **Originating proposal:** sent privately. The public Weaver door documents its existence without publishing correspondence.
