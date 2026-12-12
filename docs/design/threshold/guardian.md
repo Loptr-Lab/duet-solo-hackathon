@@ -23,10 +23,10 @@ Rider–Waite–Smith numbering is a modern interpretive layer, not indigenous W
 
 ## Reading provenance
 
-- [The Mabinogion, vol. 3](https://www.gutenberg.org/ebooks/19976), Charlotte Guest / Owen M. Edwards edition; medieval Welsh stories, historical English translation.
+- [The Mabinogion](https://www.gutenberg.org/ebooks/5160), Lady Charlotte Guest translation; medieval Welsh stories, historical English translation.
 - [Gylfaginning](https://en.wikisource.org/wiki/The_Prose_Edda_(1916_translation_by_Arthur_Gilchrist_Brodeur)/Gylfaginning), Snorri Sturluson, A. G. Brodeur 1916 translation, §§ XIII and XXVII.
 - [Metamorphoses, book X](https://www.gutenberg.org/cache/epub/26073/Met_VIII-XI.html), Ovid, H. T. Riley 1851 translation.
-- [Egyptian Museum, Cairo: artefacts](https://egyptianmuseumcairo.eg/artefacts/), study of Spell 125 and the weighing of the heart; link only, no reproduction.
+- [Metropolitan Museum of Art: Book of the Dead for Nauny](https://www.metmuseum.org/art/collection/search/548344), study of Spell 125 and the weighing of the heart; link only, no reproduction.
 - [52 Aces reading list](https://52aces.com/reading-list/) by Ace Eddleman; external discovery source, not participant consent or canon.
 
 Cultural origins: Welsh, Norse/Icelandic literary, ancient Egyptian and Greco-Roman are distinct. The mythic studies are references; the original fictional identity, ancestry, exact narrative relationship and reveal remain author decisions. Modern film/TV performance comparisons belong in the producer treatment; no derivative scene or likeness is licensed here.
