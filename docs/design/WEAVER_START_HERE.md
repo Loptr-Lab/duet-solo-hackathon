@@ -4,6 +4,8 @@ For the cross-project hierarchy and the credited 52 Aces research reference, see
 
 This is the entry point into your side of the project. Everything below already exists in this repo or the public site — this doc just compiles it in one place so you're not hunting for it.
 
+The [Threshold Library and Guardian study](threshold/README.md) extend this handoff with character-specific reading rooms and a rules crosswalk. They do not decide the Systems Quartet's card conversion or imply collaborator consent.
+
 ## Where things stand
 
 Two decks exist in this world: hers (built out in full) and yours (sketched in concept, not yet built into a deck). [Duet](https://duet.loptrlab.com/) is where the two of you play each other. Once united, you play together as one kingdom — the 52 Cards of War — against outside kingdoms. When the two of you hit an impasse, you settle it with a simple game of War, deck against deck.
