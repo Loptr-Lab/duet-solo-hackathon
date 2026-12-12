@@ -1,30 +1,36 @@
-# The Threshold Library — reading rooms
+# The Threshold Library — meeting place and reading rooms
 
-Proposed character-specific shelves within one public, spoiler-safe library. A room is a perspective, not a user account or a restriction on what another character may read. No tracking, required belief, paid gate or private submissions. No claim that characters or real collaborators read these works.
+Owner clarification, December 12, 2026. The Library is one shared fictional meeting location with twelve character perspectives, not twelve independently maintained reading lists. It is distinct from the Threshold reading programme and from the separate PIXIE & Grad Student book club. No accounts, reading-history tracking, new curriculum, payment or mandatory discussion. Characters may meet in the common library and visit each other's study rooms. This public navigation does not reveal protected in-world records or confidential plot details.
 
-| Reading room | Question | Initial shelf |
+## Existing reading authorities — link, do not copy
+
+- [The Threshold reader](https://loptr-lab.github.io/training/threshold.html) — Training owns the seven-title catalogue in [THE_THRESHOLD.md](https://github.com/Loptr-Lab/training/blob/main/THE_THRESHOLD.md) and its supplemental reading plan. Its fifteen-minute practice and existing collaboration preparation stay unchanged.
+- [Reading-circle handbook](https://loptr-lab.github.io/training/threshold-book-club.html) — existing facilitation and participation route, not a new club.
+- [PIXIE & Grad Student character-training practice](https://github.com/ibloud/character-training/blob/main/practice.html) and [research](https://github.com/ibloud/character-training/blob/main/research.html) — separate paired book-club/reading-to-performance work; the approved portrait and distinct character identities remain authoritative. No copied schedule, bibliography or reassignment.
+- [Weaver design handoff](../dueling-systems.md) — existing Systems Quartet and Sufi Tariqah research. The [52 Aces bibliography](https://52aces.com/reading-list/) is Ace Eddleman's external discovery source; do not mirror it.
+- [Guardian study](guardian.md) — this folder's single maintained set of comparative mythic references.
+- MyBibliotheca stays an optional personal tracker in the existing reading-circle handbook, with no integration or transfer of reading records.
+
+## Room directory
+
+| Reading room | Question | Existing source route |
 | --- | --- | --- |
-| Rebirth / Death's Daughter | What can power become through restraint? | Original manga, Daughter's Curriculum; Rachel Pollack, *78 Degrees of Wisdom* (existing tarot design reference). |
-| Death | What does an anchor owe a becoming consciousness? | Ovid, *Metamorphoses* book X; Epicurus, *Letter to Menoeceus*. |
-| Guardian | What does authority become when it is relinquished? | *Pwyll, Prince of Dyfed*; Ovid book X; John Milton, *Paradise Lost* (comparative literature). |
-| Lady Violet | Can sovereignty coexist with inherited duty? | Original *Marriage of Lady Violet*; Mary Wollstonecraft, *A Vindication of the Rights of Woman*. |
-| Sebastien | Who bears the cost of resistance? | Original *Legend of Lady Violet and Sebastien*; Pwyll/Arawn; *Finite and Infinite Games*, James P. Carse. |
-| Forensic Violet | Whose testimony counts? | Original *Violet's Revenge*; Miranda Fricker, *Epistemic Injustice* (suggested, not yet read for this change). |
-| Grad Student | How do knowledge and assumptions shape discovery? | Original Grad Student treatment; Plato's *Republic* book VII; *Thinking in Systems*, Donella Meadows. |
-| PIXIE | How does a guide support agency rather than decide for people? | Existing stewardship materials; *Other Minds*, Peter Godfrey-Smith; *Make It Stick*, Brown, Roediger, McDaniel. |
-| Mortis | What can precision and impermanence teach? | Epictetus, *Enchiridion*; Pwyll/Arawn. |
-| Weaver | How can two systems coexist without absorbing each other? | Heimdall in *Gylfaginning*; existing Systems Quartet and Sufi Tariqah handoff; *Characteristics of Games*, Elias, Garfield, Gutschera; *Thinking in Systems*; *Finite and Infinite Games*. |
-| Keeper | What does an archive owe those whose histories it contains? | Egyptian weighing-of-the-heart record; existing provenance and independent accounts protocol. |
-| Lucifer | What is the distinction between creation and ownership? | Milton, *Paradise Lost* (English literary interpretation, not doctrine); Genesis creation accounts as comparative Abrahamic texts, no universal interpretation. |
+| Rebirth / Death's Daughter | What can power become through restraint? | Original manga and Daughter's Curriculum; Threshold reader |
+| Death | What does an anchor owe a becoming consciousness? | Guardian mythic references; comparative study |
+| Guardian | What does authority become when relinquished? | Guardian journey and its mythic references |
+| Lady Violet | Can sovereignty coexist with inherited duty? | Original Marriage of Lady Violet; shared reader |
+| Sebastien | Who bears the cost of resistance? | Original Legend of Lady Violet and Sebastien; Weaver design handoff |
+| Forensic Violet | Whose testimony counts? | Original Violet's Revenge; shared reader |
+| Grad Student | How do knowledge and assumptions shape discovery? | Separate PIXIE & Grad Student book club |
+| PIXIE | How does a guide support agency rather than decide for people? | Separate PIXIE & Grad Student book club |
+| Mortis | What can precision and impermanence teach? | Guardian mythic references; shared reader |
+| Weaver | How can two systems coexist without absorbing each other? | Existing Weaver handoff and 52 Aces discovery source |
+| Keeper | What does an archive owe those whose histories it contains? | Existing provenance protocol; Guardian mythic references |
+| Lucifer | What distinguishes creation from ownership? | Comparative study and existing origin research |
 
-## Shared research shelves
+## Shared meeting hall — production design
 
-- [52 Aces — credited external bibliography](https://52aces.com/reading-list/): learning and memory, systems, strategy, competition and games.
-- [Dueling systems](../dueling-systems.md): existing Sufi Tariqah roster, Systems Quartet (Cannon, Coulter, Veblen, Fresco), *Characteristics of Games*, *Rules of Play*, *Root*, *Pandemic*, Pollack and Schell. Keep original collaborator's deck design decisions open.
-- [The Mabinogion](https://www.gutenberg.org/ebooks/5160), [Prose Edda](https://en.wikisource.org/wiki/The_Prose_Edda_(1916_translation_by_Arthur_Gilchrist_Brodeur)/Gylfaginning), [Ovid book X](https://www.gutenberg.org/cache/epub/26073/Met_VIII-XI.html), [Paradise Lost](https://www.gutenberg.org/ebooks/20), [Metropolitan Museum of Art: Book of the Dead for Nauny](https://www.metmuseum.org/art/collection/search/548344).
-- [MyBibliotheca](https://mybibliotheca.org/) is a previously identified optional book-club resource; no synchronization or integration is asserted.
-
-Modern titles are bibliographic suggestions only; do not reproduce copyrighted text. Read individual works before using them as evidence; 52 Aces is a discovery source. No unpublished manuscripts, private participant records or confidential narrative reveals are copied here. No claim all suggested books have been read.
+Owner identifies the library in *Ultraviolet* (2006) as a visual reference. This is a reference to the physical gathering space, not permission to copy film architecture, props, frames, action or narrative. Develop an original futuristic archive with clear spatial orientation, generous circulation, a common discussion table and distinct reading alcoves. Preserve the existing project palette, high contrast, readable navigation and reduced-motion preference. Specific film-set geometry has not been verified; no exact reconstruction is claimed. The original production treatment owns the in-world life-record access rules; public books and character study references remain freely readable. No new visual assets approved or generated.
 
 ## Comparative study: office, creator and archive
 
@@ -34,3 +40,5 @@ Modern titles are bibliographic suggestions only; do not reproduce copyrighted t
 - *Meet Joe Black* (1998): how affection challenges the exercise of cosmic responsibility. Comparative film study only.
 
 These are author-identified formative influences, not newly discovered collaborators or licensed adaptations. No private plot sequence, borrowed character, or current rules change is implied.
+
+Previously suggested individual titles not already in owning sources remain unadopted suggestions, not an additional reading list. No other programme's catalogue was modified.
