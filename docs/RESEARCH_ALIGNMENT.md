@@ -76,3 +76,7 @@ Where practical:
 
 The wider doctoral project compares Loptr Lab with approximately two or three independent or founder-led studios. This repository should preserve accurate evidence of Duet's production and accessibility practice; it should not manufacture comparative findings or scholarly conclusions before the planned analysis.
 
+
+### Scarlet Nexus comparative review — December 15, 2026
+
+See the existing [Veiled Dominion Field Note review (PR #87)](https://github.com/Loptr-Lab/veiled-dominion-engine/pull/87) for cultural authenticity, player autonomy and healthier engagement research. DUET is the separate accessibility artifact: use the comparison to examine existing optional assistance, readable information, reduced motion, fog-of-war fairness, and player choice. Do not transfer action-combat systems, add mechanics, alter acceptance gates or claim health benefits. Record actual observations in existing review and acceptance records; preserve the distinction between PIXIE and Rebirth and between experimental and four-player rules.
