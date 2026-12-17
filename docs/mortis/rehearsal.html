@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>Mortis by Candlelight · Private intake rehearsal</title>
+<style>
+body{max-width:36em;margin:auto;padding:1rem;background:#111;color:white;font:1.125rem/1.55 system-ui}
+label,select,button,output{display:block;margin-block:.75rem}
+select,button{max-width:100%;font:inherit;padding:.5rem;color:#111;background:white}
+button{background:#f4d06f}
+:focus{outline:3px solid #f4d06f;outline-offset:4px}
+</style>
+<main>
+<h1>Hosted tables in planning</h1>
+<p>Mortis by Candlelight · Synthetic rehearsal only. Nothing is sent or saved. Closing this page discards the simulation.</p>
+<p>Proposed policy pending approval. Only the host would use these details for seating, access and replies. Reply privately to the host to withdraw and delete your request. Delete all requests within seven days after the event or immediately on cancellation. No invite list. Future invitations require a separate opt-in. Both players must agree before handles are shared.</p>
+<form autocomplete="off">
+<label>Alias <select required><option value="">Choose an alias</option><option>Test Raven</option></select></label>
+<label>One private reply method <select required><option value="">Choose email or handle</option><option>raven@example.invalid</option><option>@raven.invalid</option></select></label>
+<label>Availability and time zone <select required><option value="">Choose a time</option><option>Saturday 14:00 UTC</option></select></label>
+<label>Access needs (optional) <select><option>Skip</option><option>Spoken moves</option><option>Quiet seat</option></select></label>
+<button>Simulate request</button>
+</form>
+<button type="button" hidden id="withdraw">Simulate withdrawal</button>
+<output role="status"></output>
+</main>
+<script>
+const form = document.querySelector('form');
+const statusText = document.querySelector('output');
+const withdraw = document.getElementById('withdraw');
+form.addEventListener('invalid', event => {
+  if (event.target === form.querySelector(':invalid'))
+    statusText.textContent = event.target.options[0].text + ' to continue.';
+}, true);
+form.onsubmit = event => {
+  event.preventDefault();
+  form.hidden = true;
+  withdraw.hidden = false;
+  withdraw.focus();
+  statusText.textContent = 'Simulation only. Request received. Your seat is unconfirmed until the host sends a separate confirmation.';
+};
+withdraw.onclick = () => {
+  form.reset();
+  form.hidden = false;
+  withdraw.hidden = true;
+  form.elements[0].focus();
+  statusText.textContent = 'Simulated request withdrawn and cleared.';
+};
+</script>
+</html>

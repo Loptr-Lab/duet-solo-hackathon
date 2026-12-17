@@ -1,0 +1,40 @@
+<style>
+#mortis-play {background:#111;color:#fff;padding:2rem max(1.25rem, (100% - 68rem)/2);font-size:1.125rem;line-height:1.6;overflow-wrap:anywhere}
+#mortis-play h2 {color:inherit;margin:0;font-size:clamp(1.75rem,4vw,3rem)}
+#mortis-play p {max-width:65ch}
+#mortis-play .dlm-links {display:flex;flex-wrap:wrap;gap:.75rem}
+#mortis-play a {color:#f4d06f}
+#mortis-play .dlm-links a {padding:.75rem 1rem;border:1px solid;text-decoration:none}
+#mortis-play a:is(:hover,:focus),#mortis-play .dlm-links a:first-child {background:#f4d06f;color:#111}
+#mortis-play a:focus,#mortis-ledger a:focus {outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 8px black}
+#mortis-ledger a {color:inherit;text-decoration:underline}
+</style>
+<script>
+(() => {
+  const path = location.pathname.replace(/\/+$/, '');
+  if (path === '/shop/p/the-rojo-ledger' && !document.getElementById('mortis-ledger')) {
+    document.querySelector('.product-meta .product-title')?.insertAdjacentHTML('afterend',
+      '<p id="mortis-ledger">This journal is optional. <a href="/shop#mortis-play">Play Free &amp; Meet Players</a></p>');
+  }
+  if (!['/shop','/shop/veiled-dominion'].includes(path) || document.getElementById('mortis-play')) return;
+  const list = document.querySelector('[data-sqsp-section="product-list"]');
+  if (!list) return;
+  list.insertAdjacentHTML('beforebegin', `
+    <section id="mortis-play" tabindex="-1" aria-labelledby="mortis-title">
+      <h2 id="mortis-title">Play Free &amp; Meet Players</h2>
+      <p>Try DUET Classic with a friend on one screen. Choose “Play locally · two players”. Rules and guest play are free. No account, form or purchase required.</p>
+      <div class="dlm-links">
+        <a href="https://duet.loptrlab.com/break/community-host-kit.html">Read or download the rules</a>
+        <a href="https://duet.loptrlab.com/">Play DUET now</a>
+        <a href="#mortis-table" aria-describedby="mortis-table">Join a hosted table</a>
+      </div>
+      <p>Four players? Use the separate <a href="https://loptrlab.com/mayhem/starter-kit.html">Veiled Dominion Community Alpha Starter Kit</a>.</p>
+      <p id="mortis-table" tabindex="-1"><strong>Hosted tables in planning</strong> · No requests open yet.</p>
+      <p><strong>Mortis by Candlelight · First Encounter</strong><br>
+      A free 75-minute social playtest for 4–8 beginners with one host, in person on shared devices. No paid testing or public matchmaking.</p>
+      <p>Meet the host (10 min), see a demo (10), play unrated DUET Classic in pairs without a clock (25), take a break (10), then opt into a rematch (15). Wrap up together (5).</p>
+      <p>Ask the host privately at welcome or during play for large print, spoken moves, quiet seating or a pause. Respect aliases and ask before helping. No harassment, public rosters or room codes. Keep contact details private. Exchange handles only by mutual choice.</p>
+    </section>`);
+  if (location.hash === '#mortis-play') document.getElementById('mortis-play').focus();
+})();
+</script>
