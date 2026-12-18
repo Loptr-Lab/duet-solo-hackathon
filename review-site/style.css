@@ -262,7 +262,7 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
         :where(html.duet-game) .release-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap}
         :where(html.duet-game) .release-section h2{color:var(--white-pure);font-size:clamp(1.7rem,4vw,2.6rem);font-weight:300;margin:0 0 8px;letter-spacing:-.02em}
         :where(html.duet-game) .release-date{font:700 clamp(1.2rem,3vw,1.8rem) var(--font-mono);color:var(--white-pure);white-space:nowrap}
-        :where(html.duet-game) .release-lead{max-width:70ch;line-height:1.7;color:var(--grey-200);opacity:.9;margin:12px 0 20px}
+        :where(html.duet-game) .release-lead{line-height:1.7;color:var(--grey-200);opacity:.9;margin:12px 0 20px}
         :where(html.duet-game) .release-countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 24px}
         :where(html.duet-game) .countdown-cell{border:1px solid var(--border-hairline);padding:14px;background:rgba(255,255,255,.015);text-align:center}
         :where(html.duet-game) .countdown-cell strong{display:block;font:300 1.7rem var(--font-mono);color:var(--white-pure)}
@@ -302,7 +302,7 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
         :where(html.duet-game) .launch-step small{display:block;color:var(--text-muted);font-size:11px;line-height:1.45}
         :where(html.duet-game) .project-board{margin:40px 0;border:1px solid var(--border-hairline);padding:28px;background:rgba(255,255,255,.012)}
         :where(html.duet-game) .project-board h2{color:var(--white-pure);font-size:clamp(1.7rem,4vw,2.4rem);font-weight:300;margin:0 0 8px}
-        :where(html.duet-game) .project-board .lead{max-width:70ch;line-height:1.7;color:var(--grey-200);opacity:.9}
+        :where(html.duet-game) .project-board .lead{line-height:1.7;color:var(--grey-200);opacity:.9}
         :where(html.duet-game) .project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
         :where(html.duet-game) .project-card{border:1px solid var(--border-hairline);padding:16px;min-height:205px;display:flex;flex-direction:column;background:var(--black-obsidian)}
         :where(html.duet-game) .project-card.featured{border-color:var(--amber-light)}
@@ -319,7 +319,7 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
 
         :where(html.duet-game) .media-atmosphere{margin:40px 0;border:1px solid var(--border-hairline);padding:28px;background:rgba(255,255,255,.012)}
         :where(html.duet-game) .media-atmosphere h2{color:var(--white-pure);font-size:clamp(1.7rem,4vw,2.4rem);font-weight:300;margin:0 0 8px}
-        :where(html.duet-game) .media-atmosphere .lead{max-width:72ch;line-height:1.7;color:var(--grey-200);opacity:.9}
+        :where(html.duet-game) .media-atmosphere .lead{line-height:1.7;color:var(--grey-200);opacity:.9}
         :where(html.duet-game) .media-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:14px;margin-top:20px}
         :where(html.duet-game) .video-frame{aspect-ratio:16/9;width:100%;border:1px solid var(--border-hairline);background:#000}
         :where(html.duet-game) .media-card{border:1px solid var(--border-hairline);padding:18px;background:var(--black-obsidian)}
@@ -334,7 +334,7 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
         :where(html.duet-game) .power-section{margin:40px 0;border:1px solid var(--border-hairline);padding:28px;background:linear-gradient(180deg,rgba(212,168,83,.045),transparent)}
         :where(html.duet-game) .power-section .power-kicker{font:11px var(--font-mono);color:var(--amber-light);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
         :where(html.duet-game) .power-section h2{color:var(--white-pure);font-size:clamp(1.7rem,4vw,2.6rem);font-weight:300;margin:0 0 12px;letter-spacing:-.02em}
-        :where(html.duet-game) .power-section .lead{max-width:68ch;line-height:1.7;color:var(--grey-200);opacity:.9}
+        :where(html.duet-game) .power-section .lead{line-height:1.7;color:var(--grey-200);opacity:.9}
 :where(html.duet-game) .toolbar {
             display: flex;
             justify-content: space-between;
