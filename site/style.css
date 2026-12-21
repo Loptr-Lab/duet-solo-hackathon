@@ -1078,10 +1078,12 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
         :where(html.duet-game) [hidden] { display:none !important; }
         :root:where(.duet-game) { --text-muted:#aaa; }
         :where(html.duet-game) .site-header { position:sticky; top:0; z-index:20; background:var(--black-void); border-bottom:1px solid #333; }
-        :where(html.duet-game) .site-nav { max-width:1100px; margin:auto; padding:10px 20px; display:flex; flex-wrap:wrap; gap:4px 12px; }
-        :where(html.duet-game) .site-nav a { color:var(--grey-200); text-decoration:none; padding:12px 8px; min-height:44px; font-size:14px; }
+        :where(html.duet-game) .site-nav { max-width:var(--duet-shell-width); margin:auto; padding:8px 20px; display:grid; grid-template-columns:minmax(0,.6fr) repeat(5,minmax(0,1fr)); gap:4px 12px; }
+        :where(html.duet-game) .site-nav a { color:var(--grey-200); text-decoration:none; display:flex; align-items:center; justify-content:center; min-width:0; min-height:48px; padding:8px 4px; text-align:center; overflow-wrap:anywhere; }
         :where(html.duet-game) .site-nav a[aria-current] { color:var(--amber-light); text-decoration:underline; text-underline-offset:6px; }
-        :where(html.duet-game) .site-brand { font-weight:700; margin-right:auto; }
+        :where(html.duet-game) .site-nav .site-brand { font-weight:700; justify-content:flex-start; padding-inline-start:0; }
+        @media(max-width:55rem) { :where(html.duet-game) .site-nav { grid-template-columns:repeat(3,minmax(0,1fr)); } :where(html.duet-game) .site-nav .site-brand { justify-content:center; padding-inline:4px; } }
+        @media(max-width:36rem) { :where(html.duet-game) .site-nav { grid-template-columns:repeat(2,minmax(0,1fr)); } }
         :where(html.duet-game) .skip-link { position:fixed; top:-100px; left:12px; z-index:30; background:var(--black-obsidian); color:white; padding:14px; }
         :where(html.duet-game) .skip-link:focus { top:8px; }
         :where(html.duet-game) a:focus-visible,:where(html.duet-game) button:focus-visible,:where(html.duet-game) input:focus-visible,:where(html.duet-game) summary:focus-visible { outline:3px solid var(--amber-light); outline-offset:4px; }
@@ -1099,10 +1101,9 @@ html:where(:not(.duet-game):not(.duet-hub)).weaver {
         :where(html.duet-game) .video-link-panel h3 { margin:0; color:white; }
         :where(html.duet-game) .video-link-panel a { display:inline-block; text-decoration:none; }
         :where(html.duet-game) #front-page,:where(html.duet-game) #game-screen,:where(html.duet-game) #remote-game-screen { scroll-margin-top:130px; }
-        @media(max-width:700px) { :where(html.duet-game) .site-nav { padding:6px 12px; gap:0 4px; } :where(html.duet-game) .site-brand { flex-basis:100%; } :where(html.duet-game) .project-info .media-grid,:where(html.duet-game) .project-info .platform-grid { grid-template-columns:1fr; } :where(html.duet-game) .project-info section { padding:18px; scroll-margin-top:190px; } :where(html.duet-game) #front-page,:where(html.duet-game) #game-screen,:where(html.duet-game) #remote-game-screen { scroll-margin-top:190px; } }
+        @media(max-width:700px) { :where(html.duet-game) .site-nav { padding:6px 12px; gap:0 4px; } :where(html.duet-game) .project-info .media-grid,:where(html.duet-game) .project-info .platform-grid { grid-template-columns:1fr; } :where(html.duet-game) .project-info section { padding:18px; scroll-margin-top:190px; } :where(html.duet-game) #front-page,:where(html.duet-game) #game-screen,:where(html.duet-game) #remote-game-screen { scroll-margin-top:190px; } }
 
         /* Splash: one play entry, with project navigation kept in the shared header. */
-        :where(html.duet-game) .site-nav { max-width:900px; }
         :where(html.duet-game) #front-page { min-height:0; display:block; padding-top:48px; padding-bottom:48px; }
         :where(html.duet-game) #realm-intro { margin:0; padding:40px; }
         :where(html.duet-game) #realm-intro .sigil { grid-area:sigil; position:relative; inset:auto; width:80px; justify-self:end; align-self:start; }
@@ -1196,8 +1197,8 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 
 /* Reveal playable information through contrast, not decorative brightness.
    Keep Fog visibility rules unchanged. Shared by the official and recovery boards. */
-:where(html.duet-game) {--text-muted:#c2c2c2;--duet-reading-size:1.125rem;--duet-heading-size:1.375rem}
-:where(html.duet-game) .page{max-width:1200px}
+:where(html.duet-game) {--text-muted:#c2c2c2;--duet-reading-size:1.125rem;--duet-heading-size:1.375rem;--duet-shell-width:1200px}
+:where(html.duet-game) .page{max-width:var(--duet-shell-width)}
 :where(html.duet-game) :is(.body,.quickstart,.tagline,.turn-meta,.panel p,.panel-eyebrow,.history-log,.legend-key,.help-body,.command-bar-field input,.btn-primary,.chip,.board-access p,.board-access summary,.access-route,#legend,#log,.key-label,.site-nav a,.current-state-banner p,.current-state-banner>strong,.signal,.hero-eyebrow,.pass-overlay p,#play-mode-status,#board-input-status,#audio-status,.board-access button,.board-access label,.board-access select,.board-access output,.panel label,.panel input,.panel select,.panel textarea,.panel summary){font-size:var(--duet-reading-size);line-height:1.5}
 :where(html.duet-game) :is(.panel h2,.panel h3,.board-access h2){font-size:var(--duet-heading-size);line-height:1.4}
 :where(html.duet-game) #realm-intro :is(.body,.signal,.current-state-banner p,.current-state-banner>strong,.realm-actions > .btn-primary){font-size:var(--duet-reading-size);line-height:1.5}
