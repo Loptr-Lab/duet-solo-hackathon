@@ -1303,3 +1303,23 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 :where(html.duet-game) .fog-vision-marker{right:1px;border:1px solid #d4a853}
 @media(prefers-reduced-motion:reduce){:where(html.duet-game) #visual-board.fog-tactical,:where(html.duet-game) #visual-board.fog-tactical .sq{animation:none;transition:none}}
 @media(forced-colors:active){:where(html.duet-game) .fog-level-marker,:where(html.duet-game) .fog-vision-marker{color:CanvasText;background:Canvas;border:1px solid CanvasText}}
+
+/* Community Host Kit: one responsive editorial opening; shared hub stylesheet. */
+:where(html.duet-hub) .host-kit{overflow-wrap:anywhere}
+:where(html.duet-hub) .host-kit-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.60fr);gap:clamp(18px,4vw,40px);align-items:start;border-bottom:1px solid var(--line);padding-block:8px 24px;margin-block:16px 24px;scroll-margin-top:18px}
+:where(html.duet-hub) .host-kit-hero-copy{min-width:0}
+:where(html.duet-hub) .host-kit-hero h1{font-size:clamp(2.2rem,5.5vw,3.8rem);line-height:1.08;margin:8px 0 16px;letter-spacing:-.035em}
+:where(html.duet-hub) .host-kit-hero h2{font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.25;margin:24px 0 8px}
+:where(html.duet-hub) .host-kit > .lede{font-size:1.2rem;line-height:1.5}
+:where(html.duet-hub) .host-kit-art{min-width:0;max-width:100%;margin:0;display:grid;align-content:start;justify-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(ellipse at 50% 38%,#382a25 0%,var(--panel) 65%)}
+:where(html.duet-hub) .host-kit-art img{display:block;width:100%;max-width:300px;height:auto;object-fit:contain}
+:where(html.duet-hub) .host-kit-art figcaption{font-size:.9rem;line-height:1.45;color:var(--muted);text-align:center;padding:8px 0 0}
+:where(html.duet-hub) .host-kit-encounter{margin-top:0}
+:where(html.duet-hub) .host-kit nav[aria-label="Rulebook contents"] ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
+:where(html.duet-hub) .host-kit nav[aria-label="Rulebook contents"] a{display:inline-block;min-height:44px;padding-block:8px}
+@media(max-width:720px){:where(html.duet-hub) .host-kit-hero{grid-template-columns:minmax(0,1fr)}:where(html.duet-hub) .host-kit-art{justify-self:stretch}:where(html.duet-hub) .host-kit-art img{max-width:220px}}
+@media(max-width:480px){:where(html.duet-hub) .host-kit .callout{padding:16px}:where(html.duet-hub) .host-kit nav[aria-label="Rulebook contents"] ul{grid-template-columns:minmax(0,1fr)}}
+@media print{:where(html.duet-hub) .host-kit-hero{display:block}:where(html.duet-hub) .host-kit-art{display:none}}
+
+/* Project history has three navigation destinations; the six-slot gameplay header remains unchanged. */
+@media(min-width:55rem){:where(html.duet-game.duet-project-history) .site-nav{grid-template-columns:minmax(0,.6fr) repeat(2,minmax(0,1fr))}}
