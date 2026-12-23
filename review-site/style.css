@@ -1320,3 +1320,6 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 @media(max-width:720px){:where(html.duet-hub) .host-kit-hero{grid-template-columns:minmax(0,1fr)}:where(html.duet-hub) .host-kit-art{justify-self:stretch}:where(html.duet-hub) .host-kit-art img{max-width:220px}}
 @media(max-width:480px){:where(html.duet-hub) .host-kit .callout{padding:16px}:where(html.duet-hub) .host-kit nav[aria-label="Rulebook contents"] ul{grid-template-columns:minmax(0,1fr)}}
 @media print{:where(html.duet-hub) .host-kit-hero{display:block}:where(html.duet-hub) .host-kit-art{display:none}}
+
+/* Project history has three navigation destinations; the six-slot gameplay header remains unchanged. */
+@media(min-width:55rem){:where(html.duet-game.duet-project-history) .site-nav{grid-template-columns:minmax(0,.6fr) repeat(2,minmax(0,1fr))}}
