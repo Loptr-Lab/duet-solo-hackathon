@@ -42,8 +42,12 @@ does not grant repository write access, professional oversight or admin status.
 ## Communication boundary — reviewed 23 December 2026
 
 DUET guest play does not require Germ, Roomy, a staff contact, or a social
-account. These are optional interim communication destinations while native
-chat remains unresolved, not an in-game chat or a transfer of identity.
+account. The owner has selected Germ for direct contact and Roomy for group
+coordination as the preferred long-term communication approach to evaluate,
+rather than building a separate proprietary game chat. These links are an
+optional external handoff today, not working native/embedded chat or a
+transfer of identity. Future integration requires separate scoped design,
+provider compatibility, accessibility, security, consent and release review.
 
 - **Player to player:** either player may choose direct contact using their own
   Germ card (shared voluntarily) or the recipient's permitted profile button in
