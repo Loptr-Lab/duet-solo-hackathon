@@ -566,38 +566,38 @@
   <p>Open contributions are voluntary and unpaid unless covered by a separate signed agreement. Agree on scope, time, public visibility, credit preferences, and an exit path before starting. Participation does not promise employment, ownership, revenue share, academic credit, or future pay. No one needs to provide passwords, app passwords, or administrator access to help.</p>
 </section>
 <section class="release-section current-state-section" id="current-state" aria-labelledby="current-state-title">
-  <p class="release-note">30 October: a separate multiplayer demo is prepared in <a href="https://github.com/Loptr-Lab/duet-solo-hackathon/pull/106">PR #106</a>. <a href="https://duet-multiplayer-production.up.railway.app">The Railway multiplayer demo is live</a>; public automated checks passed. Physical-device acceptance and billing impact remain unverified. No Handshake entry has been submitted. <a href="https://duet.loptrlab.com/break/duet/review.html#multiplayer-preparation">Current preparation status</a>.</p>
-  <div class="release-kicker">Project status · Updated October 20, 2026</div>
+  <p class="release-note">Historical evidence, 30 October 2026: the separate Railway multiplayer demo prepared in <a href="https://github.com/Loptr-Lab/duet-solo-hackathon/pull/106">PR #106</a> passed public automated checks on that date. Hosted multiplayer availability, current two-client behavior, physical-device acceptance and billing impact were not reverified in this local play check. No Handshake entry was submitted in that record. <a href="https://duet.loptrlab.com/break/duet/review.html#multiplayer-preparation">Read the multiplayer preparation record</a>.</p>
+  <div class="release-kicker">Project status · Updated December 23, 2026</div>
   <div class="release-head">
     <div>
-      <h2 id="current-state-title">THE GAME IS DOWN. THE WORK CONTINUES.</h2>
-      <p class="release-lead">The production game is currently unavailable. We are treating recovery and a verifiable rebuild as the priority—not presenting an unverified build as playable. This page remains the project's home while we document what is known, what is not yet proven, and how people can help.</p>
+      <h2 id="current-state-title">LOCAL GUEST PLAY IS AVAILABLE. TESTING CONTINUES.</h2>
+      <p class="release-lead"><a href="https://duet.loptrlab.com/break/duet/play/">Play local two-player DUET</a> on one device with no account. A December 23 browser check confirmed the page loaded, White's e2e4 move was recorded and the turn passed to Black. This is verified local entry and turn handoff, not full independent playtest or hosted multiplayer acceptance.</p>
     </div>
-    <div class="release-date">STATUS: BLOCKED</div>
+    <div class="release-date">STATUS: LOCAL PLAY AVAILABLE</div>
   </div>
   <div class="state-grid">
-    <article class="state-card"><span class="state-label">KNOWN FINDING</span><h3>Production is not verified</h3><p>The repository contains the app source and deployment instructions, but source code alone does not prove which revision is serving, whether its configuration is healthy, or whether multiplayer and persistence work.</p></article>
-    <article class="state-card"><span class="state-label">KNOWN FINDING</span><h3>Help can be deterministic</h3><p>PIXIE's intended game help uses eight fixed answers and a neutral fallback; it does not need a model API key. The deployed revision still needs to be confirmed and tested.</p></article>
-    <article class="state-card"><span class="state-label">KNOWN FINDING</span><h3>Rules need executable proof</h3><p>A candidate rules implementation did not fully validate ordinary chess movement, path blocking, and captures. Rules must be tested against the actual Duet mechanics before a build can be trusted.</p></article>
-    <article class="state-card"><span class="state-label">REBUILD IN PROGRESS</span><h3>Azure foundation only</h3><p>An isolated rebuild branch now has a scaffold and early local-play code. It is not a deployed replacement, remote multiplayer is not complete, and automated tests have not yet been verified as passing.</p></article>
+    <article class="state-card"><span class="state-label">OBSERVED</span><h3>Local guest play</h3><p>The public local route loaded and a legal opening move changed the turn on December 23. The separate hosted demo and player-owned saving are not established by this check.</p></article>
+    <article class="state-card"><span class="state-label">SOURCE VERIFIED</span><h3>Help is deterministic</h3><p>PIXIE's eight fixed game-help answers and neutral fallback do not need a model API key. This local move check did not establish deployed help or independent acceptance.</p></article>
+    <article class="state-card"><span class="state-label">TESTING CONTINUES</span><h3>Rules need executable proof</h3><p>The project has automated rule and interaction checks. Keep testing the actual Duet mechanics, including path blocking, captures, Veiled restrictions and turn handoff; the observed opening move is not full-game acceptance.</p></article>
+    <article class="state-card"><span class="state-label">HISTORICAL REBUILD</span><h3>Azure foundation only</h3><p>An earlier isolated rebuild branch prepared a scaffold and early local-play code. It is not a deployed replacement. Hosting decisions remain separate from the existing local game and the hosted multiplayer demo.</p></article>
   </div>
   <h3 class="state-subheading">What is not yet established</h3>
   <ul class="state-list">
-    <li>The exact production failure, serving revision, and recovery path.</li>
-    <li>End-to-end remote match completion, illegal-move rejection, reconnect, and restart recovery.</li>
-    <li>Successful live database writes, retention/deletion behavior, or player-owned PDS game saves. PDS game saving is not implemented.</li>
+    <li>The current hosted multiplayer serving revision, availability and operational acceptance.</li>
+    <li>Current end-to-end remote match completion, illegal-move rejection, reconnect, and restart recovery.</li>
+    <li>Successful live database writes, retention/deletion behavior, or player-owned PDS game saves. Player-owned PDS game saving is not implemented.</li>
     <li>Real screen-reader acceptance, including keyboard flow, focus recovery, turn announcements, and final results.</li>
     <li>Azure costs and eligibility for any free-tier allowance. No Azure resources have been provisioned for this rebuild.</li>
   </ul>
-  <h3 class="state-subheading">Recovery and rebuild sequence</h3>
+  <h3 class="state-subheading">Recovery and continued validation</h3>
   <ol class="state-list">
-    <li><strong>Diagnose:</strong> verify the live service, serving revision, traffic, logs, and configuration privately; do not expose credentials or room tokens.</li>
-    <li><strong>Test the rules:</strong> add executable tests for legal moves, Death and Rebirth, Veiled movement, auras, promotion, and end conditions.</li>
-    <li><strong>Restore a known-good playable build:</strong> keep the current production setup intact until a rollback-safe recovery is verified.</li>
-    <li><strong>Validate the replacement:</strong> test two real clients, reconnect/restart, persistence, and keyboard/screen-reader use before calling it ready.</li>
+    <li><strong>Diagnose remote services:</strong> verify the live service, serving revision, traffic, logs, and configuration privately; do not expose credentials or room tokens.</li>
+    <li><strong>Test the rules:</strong> retain executable tests for legal moves, Death and Rebirth, Veiled movement, auras, promotion, and end conditions.</li>
+    <li><strong>Preserve playable local recovery:</strong> retain the existing guest route and keep production changes rollback-safe.</li>
+    <li><strong>Validate hosted play separately:</strong> test two real clients, reconnect/restart, persistence, and keyboard/screen-reader use before calling it ready.</li>
     <li><strong>Decide hosting after evidence:</strong> validate cost and migration options before creating Azure resources or moving data.</li>
   </ol>
-  <p class="release-note"><strong class="engine-link">Release honesty:</strong> The October 31 target is a planning target, not a promise. No readiness percentage or release gate will be marked complete without recorded evidence. This status does not mean the Azure rebuild is live.</p>
+  <p class="release-note"><strong class="engine-link">Release honesty:</strong> The October 31 target was a historical planning target, not a release promise. The October outage and recovery evidence remain in the <a href="https://github.com/Loptr-Lab/duet-solo-hackathon/blob/main/docs/RELEASE_STATUS.md">release history</a>. The current local play status does not mean the Azure rebuild is live or remote and PDS acceptance is complete.</p>
 </section>
 
 <section class="launch-board" id="xbox-submission">
