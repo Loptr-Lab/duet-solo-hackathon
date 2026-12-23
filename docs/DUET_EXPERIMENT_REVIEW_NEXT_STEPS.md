@@ -6,7 +6,7 @@ This tagline is retained as the project's signature line. Preserve the wording a
 
 ## Purpose
 
-Duet is an experiment, not a promise of a continuously hosted service. The cloud trial ended. Local play/recovery is the currently available path; cloud gameplay services are offline. This review records what the experiment was intended to test, what evidence is available, what remains unknown, and what must be true before rebuilding.
+Duet is an experiment, not a promise of a continuously hosted service. The original cloud trial ended. Local guest play is available: the December 23, 2026 public-browser check loaded the existing local two-player path, accepted e2e4 and passed the turn to Black. The separate hosted multiplayer demo has dated historical test results, but current hosted availability and end-to-end acceptance were not reverified in that local check. This review records what the experiment was intended to test, what evidence is available, what remains unknown, and what must be true before rebuilding.
 
 ## Hypothesis (to validate, not retroactively claim)
 
@@ -22,7 +22,7 @@ Do not treat cloud activity, code completion, or an automated test as proof of p
 
 - **Concept and development:** experimental mechanics and a prototype were built.
 - **Cloud experiment:** trial hosting was used; the trial ended.
-- **Recovery:** local play is the fallback/recovery surface. The page must clearly distinguish verified local paths from unavailable cloud paths.
+- **Recovery:** local play is the fallback/recovery surface. The page must clearly distinguish verified local play from hosted paths requiring current verification.
 - **Review:** evidence is being reconciled. Surviving telemetry may not distinguish visits, started games, completed games, repeat play, or broken sessions.
 - **Next experiment:** gated on the evidence and acceptance checklist below. No rebuild date is promised.
 
@@ -32,13 +32,13 @@ Use dated links, build identifiers, and actual test results when available. If d
 
 | Question | Current status | Evidence needed |
 |---|---|---|
-| Can a player reach and start local play? | Verify against the currently serving build | Dated browser/device test, URL, commit/build |
+| Can a player reach and start local play? | December 23 local browser entry and one legal move observed | Expand to independent/full-game/device acceptance with dated test evidence |
 | Are custom rules understandable and internally consistent? | Open review | Rule test cases, independent playtest notes, adjudicated examples |
 | Can a full game be completed? | Not established by infrastructure logs alone | Completed match record or witnessed test |
 | Is there genuine player interest? | Unknown unless recoverable evidence supports it | Consent-respecting counts of starts, completions, return play, or direct feedback |
 | Does computer-opponent play help? | Unproven | Clearly labeled mode, difficulty and comparative feedback |
 | Does optional assistance improve accessibility? | Unproven | Independent accessibility review and player feedback; assistance must not make decisions |
-| Are remote play/reconnect/persistence worth maintaining? | Cloud services offline; value unproven | Need evidence of demand plus acceptance and operational feasibility |
+| Are remote play/reconnect/persistence worth maintaining? | Separate hosted demo; current acceptance and value unproven | Need evidence of demand plus acceptance and operational feasibility |
 | Is the experience accessible? | Not accepted as complete | Keyboard, screen reader, low-vision, reduced-motion and recovery tests appropriate to the client |
 
 ## Local recovery and playtest protocol
@@ -46,7 +46,7 @@ Use dated links, build identifiers, and actual test results when available. If d
 Where local play is available, keep the recovery path simple and explicit:
 - **Local Classic — two people on one device:** use as a rules and interaction test.
 - **Local computer opponent:** label it as a separate mode and disclose its limitations; do not imply it represents human play.
-- Remote/cloud play, accounts, cloud saves, and reconnect remain offline unless independently verified.
+- Remote/cloud play, accounts, cloud saves and reconnect require separate current verification; player-owned PDS game saves are not implemented.
 
 Ask testers, optionally and without requiring account creation:
 1. Which rules or terms were unclear?
@@ -104,4 +104,4 @@ Keep the public review page in this order:
 8. Review/contribution invitation
 9. Related research (clearly separate projects)
 
-**Do not advertise unavailable cloud features as working.** Update the status and evidence only after a dated verification.
+**Do not advertise unverified cloud features as working.** Update the status and evidence only after a dated verification.

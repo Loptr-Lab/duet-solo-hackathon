@@ -57,7 +57,15 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(game, /href="https:\/\/duet\.loptrlab\.com\/break\/duet\/review\.html"/);
     assert.doesNotMatch(game, /Break This Build 2027/);
     assert.doesNotMatch(game, /THE GAME IS DOWN\. THE WORK CONTINUES\./);
-    assert.match(projectHistory, /THE GAME IS DOWN\. THE WORK CONTINUES\./);
+    assert.doesNotMatch(projectHistory, /THE GAME IS DOWN\. THE WORK CONTINUES\.|STATUS: BLOCKED/);
+    assert.match(projectHistory, /LOCAL GUEST PLAY IS AVAILABLE\. TESTING CONTINUES\./);
+    assert.match(projectHistory, /STATUS: LOCAL PLAY AVAILABLE/);
+    assert.match(projectHistory, /href="https:\/\/duet\.loptrlab\.com\/break\/duet\/play\/"/);
+    assert.match(projectHistory, /White's e2e4 move was recorded and the turn passed to Black/);
+    assert.match(projectHistory, /current hosted multiplayer serving revision, availability and operational acceptance/);
+    assert.match(projectHistory, /Player-owned PDS game saving is not implemented/);
+    assert.doesNotMatch(breakReview, /CLOUD SERVICES OFFLINE/);
+    assert.match(breakReview, /HOSTED ACCEPTANCE PENDING/);
     assert.match(projectHistory, /href="\/break\/duet\/review\.html"/);
     assert.match(breakHome, /<h1 id="page-title">Break This Build 2027<\/h1>/);
     assert.match(breakHome, /href="\.\/duet\/play\/"/);
