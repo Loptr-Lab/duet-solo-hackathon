@@ -1,6 +1,12 @@
 # DUET release state and owner exception
 
-Updated November 3, 2026 (America/Chicago).
+Local guest-play evidence updated December 23, 2026 (America/Chicago). Earlier dated release records are preserved.
+
+## Local guest play — December 23, 2026 (America/Chicago)
+
+A browser check at [the existing local player route](https://duet.loptrlab.com/break/duet/play/) loaded local two-player guest play, accepted the typed opening `e2e4`, and displayed the White pawn move to e4 with Black's turn. This verifies local entry, one legal move and handoff at the checked public URL; it does not verify full-match independent participation, physical iPad/VoiceOver or other assistive-technology acceptance.
+
+The dated October multiplayer demo checks below remain historical. Hosted multiplayer was not re-tested during the December local check; availability, current serving revision, two-client play, reconnect/restart, persistence and operating-cost evidence remain separate. Player-owned PDS game saving is not implemented. No hosted rooms were created, service configuration changed, or infrastructure migrated during this status correction.
 
 ## Break This Build 2027 input review
 
