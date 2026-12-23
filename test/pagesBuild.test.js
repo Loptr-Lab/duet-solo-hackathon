@@ -60,6 +60,12 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.doesNotMatch(projectHistory, /THE GAME IS DOWN\. THE WORK CONTINUES\.|STATUS: BLOCKED/);
     assert.match(projectHistory, /LOCAL GUEST PLAY IS AVAILABLE\. TESTING CONTINUES\./);
     assert.match(projectHistory, /STATUS: LOCAL PLAY AVAILABLE/);
+    assert.match(projectHistory, /<html lang="en" class="duet-game duet-project-history">/);
+    assert.doesNotMatch(game, /duet-project-history/);
+    const historyNav = projectHistory.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    assert.equal([...historyNav.matchAll(/<a\b/g)].length, 3);
+    assert.match(shared, /:where\(html\.duet-game\) \.site-nav \{[^}]*repeat\(5,minmax\(0,1fr\)\)/);
+    assert.match(shared, /@media\(min-width:55rem\)\{:where\(html\.duet-game\.duet-project-history\) \.site-nav\{grid-template-columns:minmax\(0,\.6fr\) repeat\(2,minmax\(0,1fr\)\)/);
     assert.match(projectHistory, /href="https:\/\/duet\.loptrlab\.com\/break\/duet\/play\/"/);
     assert.match(projectHistory, /White's e2e4 move was recorded and the turn passed to Black/);
     assert.match(projectHistory, /current hosted multiplayer serving revision, availability and operational acceptance/);
@@ -101,6 +107,28 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(hostKit, /Hosted booking and independent-device multiplayer acceptance remain closed\/pending/);
     assert.doesNotMatch(hostKit, /<form\b|<script\b|<style\b|\sstyle\s*=/i);
     assert.match(hostKit, /duet-classic-0\.1\.pdf/);
+    // Verify the packaged page-specific stylesheet paths, preserving intentional
+    // distinct gameplay, editorial, and hub roles. The redirect and neutral
+    // outside-support surface are intentionally separate from this theme check.
+    for (const [pagePath, themeHref, addInteraction] of [
+        ['index.html', './style.css', false],
+        ['signin.html', './style.css', false],
+        ['weaver/index.html', '../style.css', false],
+        ['weaver/threshold/index.html', '../../style.css', false],
+        ['break/index.html', './style.css', true],
+        ['break/community-host-kit.html', './style.css', true],
+        ['break/duet/index.html', './style.css', false],
+        ['break/duet/weaver/index.html', '../style.css', false],
+        ['break/duet/review.html', './style.css', false],
+        ['break/duet/project-info.html', '../../style.css', false],
+    ]) {
+        const page = fs.readFileSync(path.join(site, pagePath), 'utf8');
+        const cssRefs = [...page.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
+        assert.deepEqual(cssRefs, addInteraction ? [themeHref, './interaction.css'] : [themeHref], pagePath);
+        assert.equal(fs.readFileSync(path.resolve(path.dirname(path.join(site, pagePath)), themeHref), 'utf8'), shared, pagePath);
+        assert.doesNotMatch(page, /<style\b|\sstyle\s*=/i, pagePath);
+    }
+    assert.equal(fs.readFileSync(path.join(site, 'interaction.css'), 'utf8'), fs.readFileSync(path.join(site, 'break', 'interaction.css'), 'utf8'));
     const threshold = fs.readFileSync(path.join(site, 'weaver', 'threshold', 'index.html'), 'utf8');
     const weaver = fs.readFileSync(path.join(site, 'weaver', 'index.html'), 'utf8');
     assert.match(weaver, /href="\/weaver\/threshold\/"/);
