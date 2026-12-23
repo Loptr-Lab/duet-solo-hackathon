@@ -83,7 +83,15 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(signIn, /href="\/">Return to DUET/);
     assert.doesNotMatch(signIn, /<form\b|<script\b|\/auth\//);
     const hostKit = fs.readFileSync(path.join(site, 'break', 'community-host-kit.html'), 'utf8');
-    assert.match(hostKit, /id="first-encounter"/);
+    assert.match(hostKit, /<header class="host-kit-hero" id="first-encounter"/);
+    assert.match(hostKit, /<h2 id="first-encounter-heading">Mortis by Candlelight · First Encounter<\/h2>/);
+    assert.match(hostKit, /<img src="\.\.\/images\/IMG_3383\.png" width="1122" height="1402" alt="[^"]+"/);
+    assert.equal([...hostKit.matchAll(/<img /g)].length, 1);
+    assert.match(hostKit, /<div class="host-kit-hero-copy">[\s\S]*?<\/div>\s*<figure class="host-kit-art">/);
+    assert.match(shared, /\.host-kit-hero\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,\.60fr\)/);
+    assert.match(shared, /@media\(max-width:720px\)\{[^}]*\.host-kit-hero\{grid-template-columns:minmax\(0,1fr\)/);
+    assert.equal(fs.readFileSync(path.join(site, 'break', 'style.css'), 'utf8'), shared);
+    assert.equal(fs.readFileSync(path.join(site, 'break', 'duet', 'style.css'), 'utf8'), shared);
     assert.match(hostKit, /physical character card, an invented name, or your own public RPG Actor profile/);
     assert.match(hostKit, /All three enter the same narrative, free of charge, with no account required/);
     assert.match(hostKit, /href="\.\/duet\/play\/"/);
