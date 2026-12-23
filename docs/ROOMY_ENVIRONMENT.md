@@ -39,6 +39,64 @@ Training projects can include DUET, PIXIE Creator OS/device stewardship, narrati
 provenance, Violet's Revenge and other linked Loptr Lab repositories. Membership
 does not grant repository write access, professional oversight or admin status.
 
+## Communication boundary — reviewed 23 December 2026
+
+DUET guest play does not require Germ, Roomy, a staff contact, or a social
+account. These are optional interim communication destinations while native
+chat remains unresolved, not an in-game chat or a transfer of identity.
+
+- **Player to player:** either player may choose direct contact using their own
+  Germ card (shared voluntarily) or the recipient's permitted profile button in
+  a supporting AT Protocol app. The game does not discover contacts, exchange
+  cards, reveal another player's DID, send invitations, or infer consent from
+  being seated in the same match.
+- **Staff direct contact:** use an established, agreed direct contact only; a
+  public gameplay link is not an invitation to a staff inbox. No staff identity
+  or private contact is prefilled by DUET. Security-sensitive reports use the
+  existing [security policy](../SECURITY.md), not public threads.
+- **Player parties:** players may choose to coordinate in a separately configured
+  Roomy group space. Check actual membership and visibility before sharing;
+  do not claim a party room is already provisioned, private, or encrypted.
+  Do not use a public-facing issue area for private party messages.
+- **Public-facing community:** the Loptr Lab Roomy issue area is for non-sensitive questions, onboarding,
+  announcements, redacted reproducible issues, and community coordination.
+  Existing admission remains invite-only, not anonymous public read/write.
+  Share only material appropriate to a community-visible channel; the provider
+  does not claim Roomy is end-to-end encrypted. Transfer actionable redacted
+  findings into GitHub deliberately, never private conversations or screenshots.
+- **No automatic transfer:** DUET must not forward an Xbox account, player
+  profile, game/room identifier, reconnect credential, message, private feedback,
+  contact card or moderation record through an external handoff. Players control
+  their own optional direct sharing. Never post room codes or reconnect
+  credentials in the community issue area; never share a reconnect credential
+  with another player.
+
+### Germ declaration and guest fallback
+
+The older static handoff embedded a fixed recipient and a fixed viewer DID, but
+DUET guests have no verified viewer identity. The current page instead opens the
+vendor's general guide without an identity, query, recipient or fragment. It
+does not guarantee that a particular recipient is reachable. Do not assume that
+a connected Germ identity or a public profile is permission to message.
+
+A future **profile button** must use the recipient's current public
+`com.germnetwork.declaration` and current policy. No declaration, missing
+`messageMe`, unsupported visibility, or unavailable evidence: do not render a
+recipient button. `everyone` permits continuing with the validated destination;
+`usersIFollow` requires verifying the **recipient follows the actual viewer**;
+a guest cannot satisfy that check without an identity. For permitted guests,
+the viewer portion of the link may be omitted; never substitute an example,
+owner or staff DID. Validate the declared URL before completing its fragment.
+The recipient and messenger remain the authority over incoming messages.
+This policy is a specification for future profile integration, not a deployed
+DUET lookup, authentication or contact service. No Germ or Roomy account
+settings have been altered.
+
+References: [Germ's current declaration guidance](https://mark-germ.leaflet.pub/3mem22lhe222t),
+[Germ DM user guide](https://www.germnetwork.com/using-germ-dm),
+[Roomy official site](https://a.roomy.space/). The October Roomy settings above
+are historical verified setup, not a fresh access or encryption audit.
+
 ## Copy-ready welcome
 Welcome to Loptr Lab. We build, play and learn together. We build in public.
 
