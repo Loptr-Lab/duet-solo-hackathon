@@ -82,6 +82,17 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(signIn, /Account sign-in is unavailable here/);
     assert.match(signIn, /href="\/">Return to DUET/);
     assert.doesNotMatch(signIn, /<form\b|<script\b|\/auth\//);
+    const hostKit = fs.readFileSync(path.join(site, 'break', 'community-host-kit.html'), 'utf8');
+    assert.match(hostKit, /id="first-encounter"/);
+    assert.match(hostKit, /physical character card, an invented name, or your own public RPG Actor profile/);
+    assert.match(hostKit, /All three enter the same narrative, free of charge, with no account required/);
+    assert.match(hostKit, /href="\.\/duet\/play\/"/);
+    assert.match(hostKit, /https:\/\/ceo\.loptrlab\.com\/duet_engine_architecture\//);
+    assert.match(hostKit, /https:\/\/lore\.farm\/explore/);
+    assert.match(hostKit, /no raw reflections, private choices or personal histories belong on a public PDS/);
+    assert.match(hostKit, /Hosted booking and independent-device multiplayer acceptance remain closed\/pending/);
+    assert.doesNotMatch(hostKit, /<form\b|<script\b|<style\b|\sstyle\s*=/i);
+    assert.match(hostKit, /duet-classic-0\.1\.pdf/);
     const threshold = fs.readFileSync(path.join(site, 'weaver', 'threshold', 'index.html'), 'utf8');
     const weaver = fs.readFileSync(path.join(site, 'weaver', 'index.html'), 'utf8');
     assert.match(weaver, /href="\/weaver\/threshold\/"/);
