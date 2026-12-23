@@ -145,7 +145,7 @@ def build() -> None:
     history_page = break_root / "duet" / "project-info.html"
     history_page.parent.mkdir(parents=True, exist_ok=True)
     history_page.write_text(
-        '<!doctype html>\n<html lang="en" class="duet-game">\n<head>\n'
+        '<!doctype html>\n<html lang="en" class="duet-game duet-project-history">\n<head>\n'
         '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         '<title>DUET project history and development</title>\n'
         '<meta name="description" content="Explore DUET project history, creative development, experiment records and the context behind the accessible strategy game.">\n'
