@@ -144,5 +144,17 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(threshold, /does not maintain another reading list/);
     assert.doesNotMatch(threshold, /Altered Carbon|Ancillary Justice|Children of Time|MyBibliotheca/);
     assert.match(threshold, /does not change the four-player rules/);
+    // Public proposal shelf extends the existing read-only Library, without exposing manuscripts.
+    for (const id of ['proposal-shelf', 'reading-society', 'publishing-resources', 'legacy-stewardship', 'research-library']) {
+        assert.equal([...threshold.matchAll(new RegExp('id="' + id + '"', 'g'))].length, 1, id);
+    }
+    assert.match(threshold, /The Questions Life Is the Answer For/);
+    assert.match(threshold, /https:\/\/openstax\.org\/books\/astronomy-2e\/pages\/24-2-spacetime-and-gravity/);
+    assert.match(threshold, /https:\/\/www\.tellyourstory\.academy\//);
+    assert.match(threshold, /https:\/\/hmml\.org\/research\/palimpsest\//);
+    assert.match(threshold, /https:\/\/alanwatts\.org\/our-story/);
+    assert.match(threshold, /No checkout, vendor, licensing application, custody acceptance or vending machine is active/);
+    assert.doesNotMatch(threshold, /docs\.google\.com|drive\.google\.com/i);
+
 
 });
