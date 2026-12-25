@@ -16,6 +16,7 @@
     "@atproto/oauth-client-node": "^0.5.3",
     "@google-cloud/firestore": "^7.7.0",
     "express": "^4.19.2",
+    "inkjs": "2.4.1",
     "socket.io": "^4.7.5"
   },
   "devDependencies": {

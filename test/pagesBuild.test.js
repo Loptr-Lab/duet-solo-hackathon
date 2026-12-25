@@ -135,7 +135,16 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(threshold, /<h1>The Threshold Library<\/h1>/);
     assert.equal([...threshold.matchAll(/<article class="card" id="room-\d+">/g)].length, 12);
     assert.match(threshold, /href="\.\.\/\.\.\/style\.css"/);
-    assert.doesNotMatch(threshold, /<form\b|<script\b|<style\b|\sstyle\s*=/i);
+    assert.doesNotMatch(threshold, /<form\b|<style\b|\sstyle\s*=/i);
+    assert.deepEqual([...threshold.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map(x=>x[1]), ['./ink-runtime.js','./index-guide.js']);
+    assert.equal([...threshold.matchAll(/<script\b/g)].length, 2);
+    for (const file of ['threshold-index.ink.json','ink-runtime.js','ink-runtime-LICENSE.md','index-guide.js']) {
+        assert.ok(fs.existsSync(path.join(site,'weaver','threshold',file)),file);
+    }
+    assert.match(threshold,/id="smith-collection"/);
+    assert.match(threshold,/americanart\.si\.edu\/artwork\/overture-egmont-beethoven-22585/);
+    assert.match(threshold,/efoconnor\.com\/book/);
+    assert.match(threshold,/1890s\.ca\/green-sheaf-volumes/);
     assert.match(threshold, /no account required/);
     assert.match(threshold, /https:\/\/loptr-lab\.github\.io\/training\/threshold\.html/);
     assert.match(threshold, /https:\/\/loptr-lab\.github\.io\/training\/threshold-book-club\.html/);

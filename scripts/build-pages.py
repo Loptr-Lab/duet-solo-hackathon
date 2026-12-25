@@ -3,6 +3,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 import shutil
+import subprocess
 import re
 from urllib.parse import unquote, urlsplit
 
@@ -89,6 +90,7 @@ def build() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     copy_tree(ROOT / "public", OUT)
+    subprocess.run(["node", str(ROOT / "scripts/build-threshold-index.cjs"), str(OUT / "weaver" / "threshold")], check=True, cwd=ROOT)
 
     # Publish the repository social preview as the versioned game-page image.
     # Keeping one checked-in source avoids stale duplicate cards.

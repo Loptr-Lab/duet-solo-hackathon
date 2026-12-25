@@ -1323,3 +1323,18 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 
 /* Project history has three navigation destinations; the six-slot gameplay header remains unchanged. */
 @media(min-width:55rem){:where(html.duet-game.duet-project-history) .site-nav{grid-template-columns:minmax(0,.6fr) repeat(2,minmax(0,1fr))}}
+
+/* Threshold: accessible, local Ink discovery console; no new theme files. */
+.weaver .index-archive {min-width:0;border:1px solid var(--primary);border-radius:.8rem;padding:clamp(.75rem,3vw,1.5rem);background:radial-gradient(ellipse at top,rgba(212,168,83,.10),transparent 60%),var(--surface-container);}
+.weaver .index-emblem {display:grid;place-items:center;width:100%;margin:0 0 var(--space-2);}
+.weaver .index-emblem svg {width:min(6rem,100%);height:auto;fill:none;stroke:var(--primary);stroke-width:1.2;opacity:.9;}
+.weaver .index-emblem .index-core {fill:var(--primary);animation:weaver-breathe 7s ease-in-out infinite;}
+.weaver .index-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin-block:var(--space-3);}
+.weaver .index-choices.index-overview {grid-template-columns:repeat(3,minmax(0,1fr));}
+.weaver .index-choices :is(button,a) {min-width:0;min-height:60px;overflow-wrap:anywhere;margin:0;border-color:var(--primary);text-align:center;}
+.weaver .index-links {padding-inline-start:1.25rem;}
+.weaver .index-links a {display:inline-flex;align-items:center;min-height:48px;}
+.weaver #index-current:focus {outline:2px solid var(--primary);outline-offset:4px;}
+@media(max-width:850px){.weaver .index-choices.index-overview {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:520px){.weaver .index-choices,.weaver .index-choices.index-overview {grid-template-columns:minmax(0,1fr);}}
+@media(prefers-reduced-motion:reduce){.weaver .index-emblem .index-core {animation:none;opacity:1;}}

@@ -1,0 +1,13 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { Compiler } = require('inkjs/full');
+const root = path.resolve(__dirname, '..');
+const output = path.resolve(process.argv[2]);
+const source = fs.readFileSync(path.join(root, 'stories/threshold-index.ink'), 'utf8');
+const story = new Compiler(source).Compile();
+const pkg = path.join(root, 'node_modules/inkjs');
+fs.mkdirSync(output, {recursive: true});
+fs.writeFileSync(path.join(output, 'threshold-index.ink.json'), story.ToJson());
+fs.copyFileSync(path.join(pkg, 'dist/ink.js'), path.join(output, 'ink-runtime.js'));
+fs.copyFileSync(path.join(pkg, 'LICENSE.md'), path.join(output, 'ink-runtime-LICENSE.md'));
