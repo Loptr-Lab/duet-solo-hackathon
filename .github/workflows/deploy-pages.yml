@@ -7,6 +7,10 @@ on:
     paths:
       - "public/**"
       - "package.json"
+      - "package-lock.json"
+      - "stories/threshold-index.ink"
+      - "scripts/build-threshold-index.cjs"
+      - "test/thresholdIndex.test.js"
       - "duet-review.html"
       - "review-site/**"
       - "site/**"
@@ -42,11 +46,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       - name: Build and verify integrated game
         run: |
           npm run build:pages
           node --test test/browserRecovery.test.js
-          node --test test/pagesBuild.test.js
+          node --test test/pagesBuild.test.js test/thresholdIndex.test.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
