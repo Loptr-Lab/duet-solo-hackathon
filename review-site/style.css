@@ -1338,3 +1338,33 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 @media(max-width:850px){.weaver .index-choices.index-overview {grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:520px){.weaver .index-choices,.weaver .index-choices.index-overview {grid-template-columns:minmax(0,1fr);}}
 @media(prefers-reduced-motion:reduce){.weaver .index-emblem .index-core {animation:none;opacity:1;}}
+
+/* DUET press kit: editorial reading roles in the existing obsidian palette. */
+:where(html.duet-press) .site-header{position:static}
+:where(html.duet-press) .site-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+:where(html.duet-press) .press-page{font-size:1.25rem;line-height:1.7;padding:clamp(1rem,3vw,2.5rem);overflow-wrap:anywhere}
+:where(html.duet-press) .press-page h1{font-size:clamp(2rem,4vw,3rem);line-height:1.16;margin:.2em 0 .5em;color:var(--white-pure);letter-spacing:normal}
+:where(html.duet-press) .press-page h2{font-size:clamp(1.5rem,3vw,2rem);line-height:1.3;margin:0 0 .75em;color:var(--white-pure)}
+:where(html.duet-press) .press-page p{max-width:68ch;margin:.65em 0 1em}
+:where(html.duet-press) .press-page a{color:var(--amber-light);text-underline-offset:.2em}
+:where(html.duet-press) .press-page a:focus-visible{outline:3px solid var(--white-pure);outline-offset:4px}
+:where(html.duet-press) .press-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.55fr);gap:clamp(1.5rem,4vw,3rem);align-items:start}
+:where(html.duet-press) .press-eyebrow{color:var(--amber-light);font-weight:600;letter-spacing:.04em}
+:where(html.duet-press) .press-lede{font-size:1.4rem;color:var(--white-pure);font-weight:600}
+:where(html.duet-press) .press-art,:where(html.duet-press) .press-media figure{margin:0;min-width:0}
+:where(html.duet-press) .press-art img,:where(html.duet-press) .press-media img{display:block;width:100%;max-width:100%;height:auto;border:1px solid var(--grey-700);border-radius:.55rem}
+:where(html.duet-press) .press-art img{max-width:22rem}
+:where(html.duet-press) figcaption{margin-top:.6rem;color:var(--grey-200);font-size:1.25rem;line-height:1.7}
+:where(html.duet-press) .press-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-block:1.2rem}
+:where(html.duet-press) .press-action{display:inline-flex;min-height:48px;max-width:100%;align-items:center;justify-content:center;padding:.65rem 1rem;border:1px solid var(--amber-light);border-radius:.5rem;text-decoration:none;font-weight:600;line-height:1.4;text-align:center}
+:where(html.duet-press) .press-action.press-primary{background:var(--amber-light);color:var(--black-void)}
+:where(html.duet-press) .press-action:hover{text-decoration:underline}
+:where(html.duet-press) .press-section{border-top:1px solid var(--grey-700);padding-block:1.75rem;margin-top:1rem}
+:where(html.duet-press) .press-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:0}
+:where(html.duet-press) .press-facts div{padding:1rem;border:1px solid var(--grey-700);background:var(--black-obsidian);border-radius:.5rem}
+:where(html.duet-press) .press-facts dt{font-weight:700;color:var(--amber-light)}
+:where(html.duet-press) .press-facts dd{margin:.2em 0 0}
+:where(html.duet-press) .press-media{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.65fr);gap:1.5rem;align-items:start}
+:where(html.duet-press) .press-contact{padding-bottom:1rem}
+@media(max-width:55rem){:where(html.duet-press) .site-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:42rem){:where(html.duet-press) .press-hero,:where(html.duet-press) .press-facts,:where(html.duet-press) .press-media{grid-template-columns:minmax(0,1fr)}}
