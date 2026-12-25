@@ -83,11 +83,16 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(press, /<link rel="canonical" href="https:\/\/duet\.loptrlab\.com\/press\/">/);
     assert.match(press, /Official Veiled Dominion: DUET press kit/);
     assert.match(press, /Concept art, not gameplay/);
-    for (const section of ['research', 'founder', 'pitches', 'media', 'brand']) {
+    for (const section of ['research', 'ai-disclosure', 'founder', 'pitches', 'media', 'brand']) {
         assert.ok(press.includes('id="' + section + '"'), section);
         assert.ok(press.includes('href="#' + section + '"'), section);
     }
     assert.match(press, /Community participation is not research enrollment/);
+    assert.match(press, /DUET is human-directed and AI-assisted/);
+    assert.match(press, /No generative model is required to play the local guest game/);
+    assert.match(press, /pdxscholar\.library\.pdx\.edu\/sph_facpub\/335/);
+    assert.match(press, /10\.1145\/3772318\.3791334/);
+    assert.match(press, /https:\/\/www\.w3\.org\/TR\/coga-usable\//);
     assert.match(press, /no[t ]+promises of funding/i);
     assert.match(press, /Separate permission applies to art, music, story and branded assets/);
     assert.match(press, /mailto:questions@loptrlab\.com/);
