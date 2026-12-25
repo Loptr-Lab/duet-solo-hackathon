@@ -78,6 +78,14 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(breakHome, /href="\.\/duet\/project-info\.html"/);
     assert.match(breakReview, /href="play\/"/);
     assert.match(gameSitemap, /<loc>https:\/\/duet\.loptrlab\.com\/<\/loc>/);
+    const press = fs.readFileSync(path.join(site, 'press', 'index.html'), 'utf8');
+    assert.match(game, /href="\/press\/">Press kit/);
+    assert.match(press, /<link rel="canonical" href="https:\/\/duet\.loptrlab\.com\/press\/">/);
+    assert.match(press, /Official Veiled Dominion: DUET press kit/);
+    assert.match(press, /Concept art, not gameplay/);
+    assert.match(press, /mailto:questions@loptrlab\.com/);
+    assert.match(gameSitemap, /https:\/\/duet\.loptrlab\.com\/press\//);
+
     assert.match(breakSitemap, /https:\/\/duet\.loptrlab\.com\/break\//);
     assert.doesNotMatch(breakHome, /https:\/\/break\.loptrlab\.com/);
     assert.ok(fs.existsSync(path.join(site, 'client', 'DuetClient.js')));
@@ -113,6 +121,7 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     for (const [pagePath, themeHref, addInteraction] of [
         ['index.html', './style.css', false],
         ['signin.html', './style.css', false],
+        ['press/index.html', '../style.css', false],
         ['weaver/index.html', '../style.css', false],
         ['weaver/threshold/index.html', '../../style.css', false],
         ['break/index.html', './style.css', true],
