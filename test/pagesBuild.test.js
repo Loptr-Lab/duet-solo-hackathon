@@ -83,6 +83,13 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(press, /<link rel="canonical" href="https:\/\/duet\.loptrlab\.com\/press\/">/);
     assert.match(press, /Official Veiled Dominion: DUET press kit/);
     assert.match(press, /Concept art, not gameplay/);
+    for (const section of ['research', 'founder', 'pitches', 'media', 'brand']) {
+        assert.ok(press.includes('id="' + section + '"'), section);
+        assert.ok(press.includes('href="#' + section + '"'), section);
+    }
+    assert.match(press, /Community participation is not research enrollment/);
+    assert.match(press, /no[t ]+promises of funding/i);
+    assert.match(press, /Separate permission applies to art, music, story and branded assets/);
     assert.match(press, /mailto:questions@loptrlab\.com/);
     assert.match(gameSitemap, /https:\/\/duet\.loptrlab\.com\/press\//);
 
