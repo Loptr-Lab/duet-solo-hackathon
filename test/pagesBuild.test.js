@@ -135,7 +135,16 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(threshold, /<h1>The Threshold Library<\/h1>/);
     assert.equal([...threshold.matchAll(/<article class="card" id="room-\d+">/g)].length, 12);
     assert.match(threshold, /href="\.\.\/\.\.\/style\.css"/);
-    assert.doesNotMatch(threshold, /<form\b|<script\b|<style\b|\sstyle\s*=/i);
+    assert.doesNotMatch(threshold, /<form\b|<style\b|\sstyle\s*=/i);
+    assert.deepEqual([...threshold.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map(x=>x[1]), ['./ink-runtime.js','./index-guide.js']);
+    assert.equal([...threshold.matchAll(/<script\b/g)].length, 2);
+    for (const file of ['threshold-index.ink.json','ink-runtime.js','ink-runtime-LICENSE.md','index-guide.js']) {
+        assert.ok(fs.existsSync(path.join(site,'weaver','threshold',file)),file);
+    }
+    assert.match(threshold,/id="smith-collection"/);
+    assert.match(threshold,/americanart\.si\.edu\/artwork\/overture-egmont-beethoven-22585/);
+    assert.match(threshold,/efoconnor\.com\/book/);
+    assert.match(threshold,/1890s\.ca\/green-sheaf-volumes/);
     assert.match(threshold, /no account required/);
     assert.match(threshold, /https:\/\/loptr-lab\.github\.io\/training\/threshold\.html/);
     assert.match(threshold, /https:\/\/loptr-lab\.github\.io\/training\/threshold-book-club\.html/);
@@ -144,5 +153,17 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(threshold, /does not maintain another reading list/);
     assert.doesNotMatch(threshold, /Altered Carbon|Ancillary Justice|Children of Time|MyBibliotheca/);
     assert.match(threshold, /does not change the four-player rules/);
+    // Public proposal shelf extends the existing read-only Library, without exposing manuscripts.
+    for (const id of ['proposal-shelf', 'reading-society', 'publishing-resources', 'legacy-stewardship', 'research-library']) {
+        assert.equal([...threshold.matchAll(new RegExp('id="' + id + '"', 'g'))].length, 1, id);
+    }
+    assert.match(threshold, /The Questions Life Is the Answer For/);
+    assert.match(threshold, /https:\/\/openstax\.org\/books\/astronomy-2e\/pages\/24-2-spacetime-and-gravity/);
+    assert.match(threshold, /https:\/\/www\.tellyourstory\.academy\//);
+    assert.match(threshold, /https:\/\/hmml\.org\/research\/palimpsest\//);
+    assert.match(threshold, /https:\/\/alanwatts\.org\/our-story/);
+    assert.match(threshold, /No checkout, vendor, licensing application, custody acceptance or vending machine is active/);
+    assert.doesNotMatch(threshold, /docs\.google\.com|drive\.google\.com/i);
+
 
 });
