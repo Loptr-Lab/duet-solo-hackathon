@@ -128,7 +128,7 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     for (const [pagePath, themeHref, addInteraction] of [
         ['index.html', './style.css', false],
         ['signin.html', './style.css', false],
-        ['press/index.html', '../style.css', false],
+        ['press/index.html', '/style.css?v=20261225-press', false],
         ['weaver/index.html', '../style.css', false],
         ['weaver/threshold/index.html', '../../style.css', false],
         ['break/index.html', './style.css', true],
@@ -141,7 +141,9 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
         const page = fs.readFileSync(path.join(site, pagePath), 'utf8');
         const cssRefs = [...page.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
         assert.deepEqual(cssRefs, addInteraction ? [themeHref, './interaction.css'] : [themeHref], pagePath);
-        assert.equal(fs.readFileSync(path.resolve(path.dirname(path.join(site, pagePath)), themeHref), 'utf8'), shared, pagePath);
+        const cssPath = themeHref.split('?')[0];
+        const resolvedCss = cssPath.startsWith('/') ? path.join(site, cssPath.slice(1)) : path.resolve(path.dirname(path.join(site, pagePath)), cssPath);
+        assert.equal(fs.readFileSync(resolvedCss, 'utf8'), shared, pagePath);
         assert.doesNotMatch(page, /<style\b|\sstyle\s*=/i, pagePath);
     }
     assert.equal(fs.readFileSync(path.join(site, 'interaction.css'), 'utf8'), fs.readFileSync(path.join(site, 'break', 'interaction.css'), 'utf8'));
