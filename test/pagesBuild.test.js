@@ -76,6 +76,24 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(breakHome, /<h1 id="page-title">Break This Build 2027<\/h1>/);
     assert.match(breakHome, /href="\.\/duet\/play\/"/);
     assert.match(breakHome, /href="\.\/duet\/project-info\.html"/);
+    // Break centralizes event information; each game retains its own runtime and gates.
+    assert.match(breakHome, /id="january-duet"/);
+    assert.match(breakHome, /DUET Classic · Mortis by Candlelight: First Encounter/);
+    assert.match(breakHome, /Minneapolis Central Library/);
+    assert.match(breakHome, /venue, date, host/);
+    assert.match(breakHome, /non-wagering; no sales, fees or account/);
+    assert.match(breakHome, /href="\.\/community-host-kit\.html#first-encounter"/);
+    assert.match(breakHome, /id="event-interest"/);
+    assert.match(breakHome, /mailto:questions@loptrlab\.com/);
+    assert.match(breakHome, /https:\/\/bsky\.app\/profile\/loptrlab\.com/);
+    assert.match(breakHome, /Interest is not registration or attendance/);\n    assert.match(breakHome, /Play virtual DUET Classic now/);\n    assert.match(breakHome, /Interested in a real-world DUET event\?/);
+    assert.match(breakHome, /Skyway · Find your table/);
+    assert.match(breakHome, /not yet a live demo, not a physical directions tool and not part of DUET/);
+    assert.match(breakHome, /last-relay-mobile-prototyping\.html/);
+    assert.match(breakHome, /mayhem\/starter-kit\.html/);
+    assert.doesNotMatch(breakHome, /<form\b|<style\b|\sstyle\s*=/i);
+    assert.ok(breakHome.indexOf('id="january-duet"') < breakHome.indexOf('id="other-2027-experiences"'));
+
     assert.match(breakReview, /href="play\/"/);
     assert.match(gameSitemap, /<loc>https:\/\/duet\.loptrlab\.com\/<\/loc>/);
     const press = fs.readFileSync(path.join(site, 'press', 'index.html'), 'utf8');
@@ -126,17 +144,7 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(hostKit, /no raw reflections, private choices or personal histories belong on a public PDS/);
     assert.match(hostKit, /Hosted booking and independent-device multiplayer acceptance remain closed\/pending/);
     assert.doesNotMatch(hostKit, /<form\b|<script\b|<style\b|\sstyle\s*=/i);
-    assert.match(hostKit, /duet-classic-0\.1\.pdf/);
-    // First Encounter keeps the pre-launch Skyway demo on the same host-kit page.
-    assert.match(hostKit, /id="skyway-demo"/);
-    for (const target of ['skyway-arrival','skyway-gallery','skyway-quiet','skyway-invite','skyway-space','skyway-table']) {
-        assert.equal([...hostKit.matchAll(new RegExp('id="' + target + '"', 'g'))].length, 1);
-        assert.match(hostKit, new RegExp('href="#' + target + '"'));
-    }
-    assert.match(hostKit, /not a directions tool or a physical route instruction/);
-    assert.match(hostKit, /Minneapolis Central Library is a candidate host, not a confirmed booking or partner/);
-    assert.match(hostKit, /AI and manual work are equally valid routes through Training/);
-
+    assert.match(hostKit, /duet-classic-0\.1\.pdf/);\n    assert.doesNotMatch(hostKit, /skyway-demo|Skyway · Find your table/);
     // Verify the packaged page-specific stylesheet paths, preserving intentional
     // distinct gameplay, editorial, and hub roles. The redirect and neutral
     // outside-support surface are intentionally separate from this theme check.
