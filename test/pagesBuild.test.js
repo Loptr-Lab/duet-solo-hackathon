@@ -92,6 +92,21 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(breakHome, /Skyway · Find your table/);
     assert.match(breakHome, /not yet a live demo, not a physical directions tool and not part of DUET/);
     assert.match(breakHome, /last-relay-mobile-prototyping\.html/);
+    assert.match(breakHome, /id="last-relay-results"/);
+    assert.match(breakHome, /href="#last-relay-results"/);
+    assert.match(breakHome, /7 seconds/);
+    assert.match(breakHome, /1 minute 30 seconds/);
+    assert.match(breakHome, /reserve 4\/4/);
+    assert.match(breakHome, /1 minute 36 seconds/);
+    assert.match(breakHome, /0\/3 energy/);
+    assert.match(breakHome, /77 phone checks and 78 desktop checks/);
+    assert.match(breakHome, /not an independent test/);
+    assert.match(breakHome, /\$30–60 for Indie software only/);
+    assert.match(breakHome, /year-end-sale-2026\//);
+    assert.match(breakHome, /existing C# canonical-engine direction/);
+    assert.match(breakHome, /last-relay-practice\.svg/);
+    assert.match(breakHome, /schematic teaching reference/);
+
     assert.match(breakHome, /mayhem\/starter-kit\.html/);
     assert.doesNotMatch(breakHome, /<form\b|<style\b|\sstyle\s*=/i);
     assert.ok(breakHome.indexOf('id="january-duet"') < breakHome.indexOf('id="other-2027-experiences"'));
