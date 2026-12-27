@@ -100,6 +100,19 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(breakHome, /1 minute 36 seconds/);
     assert.match(breakHome, /0\/3 energy/);
     assert.match(breakHome, /77 phone checks and 78 desktop checks/);
+    assert.match(breakHome, /08:55 Central, 27 December 2026/);
+    assert.match(breakHome, /Smoke Test remains the default/);
+    assert.match(breakHome, /Controller mode detects a Gamepad/);
+    assert.match(breakHome, /104 desktop and 103 phone assertions/);
+    assert.match(breakHome, /simulated controller, not a physical device/);
+    assert.match(breakHome, /virtual clock/);
+    assert.match(breakHome, /Service route · evacuate: reserve 4\/4/);
+    assert.match(breakHome, /Service route · restore beacon: reserve 1\/4/);
+    assert.match(breakHome, /Powered route · evacuate: reserve 2\/4/);
+    assert.match(breakHome, /Powered route · restore beacon: reserve 1\/4 after using the recovery pack/);
+    assert.match(breakHome, /No native export has been performed here/);
+    assert.match(breakHome, /7542966609980772352/);
+
     assert.match(breakHome, /not an independent test/);
     assert.match(breakHome, /\$30–60 for Indie software only/);
     assert.match(breakHome, /year-end-sale-2026\//);
