@@ -76,6 +76,54 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(breakHome, /<h1 id="page-title">Break This Build 2027<\/h1>/);
     assert.match(breakHome, /href="\.\/duet\/play\/"/);
     assert.match(breakHome, /href="\.\/duet\/project-info\.html"/);
+    // Break centralizes event information; each game retains its own runtime and gates.
+    assert.match(breakHome, /id="january-duet"/);
+    assert.match(breakHome, /DUET Classic · Mortis by Candlelight: First Encounter/);
+    assert.match(breakHome, /Minneapolis Central Library/);
+    assert.match(breakHome, /venue, date, host/);
+    assert.match(breakHome, /non-wagering; no sales, fees or account/);
+    assert.match(breakHome, /href="\.\/community-host-kit\.html#first-encounter"/);
+    assert.match(breakHome, /id="event-interest"/);
+    assert.match(breakHome, /mailto:questions@loptrlab\.com/);
+    assert.match(breakHome, /https:\/\/bsky\.app\/profile\/loptrlab\.com/);
+    assert.match(breakHome, /Interest is not registration or attendance/);
+    assert.match(breakHome, /Play virtual DUET Classic now/);
+    assert.match(breakHome, /Interested in a real-world DUET event\?/);
+    assert.match(breakHome, /Skyway · Find your table/);
+    assert.match(breakHome, /not yet a live demo, not a physical directions tool and not part of DUET/);
+    assert.match(breakHome, /last-relay-mobile-prototyping\.html/);
+    assert.match(breakHome, /id="last-relay-results"/);
+    assert.match(breakHome, /href="#last-relay-results"/);
+    assert.match(breakHome, /7 seconds/);
+    assert.match(breakHome, /1 minute 30 seconds/);
+    assert.match(breakHome, /reserve 4\/4/);
+    assert.match(breakHome, /1 minute 36 seconds/);
+    assert.match(breakHome, /0\/3 energy/);
+    assert.match(breakHome, /77 phone checks and 78 desktop checks/);
+    assert.match(breakHome, /08:55 Central, 27 December 2026/);
+    assert.match(breakHome, /Smoke Test remains the default/);
+    assert.match(breakHome, /Controller mode detects a Gamepad/);
+    assert.match(breakHome, /104 desktop and 103 phone assertions/);
+    assert.match(breakHome, /simulated controller, not a physical device/);
+    assert.match(breakHome, /virtual clock/);
+    assert.match(breakHome, /Service route · evacuate: reserve 4\/4/);
+    assert.match(breakHome, /Service route · restore beacon: reserve 1\/4/);
+    assert.match(breakHome, /Powered route · evacuate: reserve 2\/4/);
+    assert.match(breakHome, /Powered route · restore beacon: reserve 1\/4 after using the recovery pack/);
+    assert.match(breakHome, /No native export has been performed here/);
+    assert.match(breakHome, /7542966609980772352/);
+
+    assert.match(breakHome, /not an independent test/);
+    assert.match(breakHome, /\$30–60 for Indie software only/);
+    assert.match(breakHome, /year-end-sale-2026\//);
+    assert.match(breakHome, /existing C# canonical-engine direction/);
+    assert.match(breakHome, /last-relay-practice\.svg/);
+    assert.match(breakHome, /schematic teaching reference/);
+
+    assert.match(breakHome, /mayhem\/starter-kit\.html/);
+    assert.doesNotMatch(breakHome, /<form\b|<style\b|\sstyle\s*=/i);
+    assert.ok(breakHome.indexOf('id="january-duet"') < breakHome.indexOf('id="other-2027-experiences"'));
+
     assert.match(breakReview, /href="play\/"/);
     assert.match(gameSitemap, /<loc>https:\/\/duet\.loptrlab\.com\/<\/loc>/);
     const press = fs.readFileSync(path.join(site, 'press', 'index.html'), 'utf8');
@@ -127,6 +175,7 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(hostKit, /Hosted booking and independent-device multiplayer acceptance remain closed\/pending/);
     assert.doesNotMatch(hostKit, /<form\b|<script\b|<style\b|\sstyle\s*=/i);
     assert.match(hostKit, /duet-classic-0\.1\.pdf/);
+    assert.doesNotMatch(hostKit, /skyway-demo|Skyway · Find your table/);
     // Verify the packaged page-specific stylesheet paths, preserving intentional
     // distinct gameplay, editorial, and hub roles. The redirect and neutral
     // outside-support surface are intentionally separate from this theme check.
