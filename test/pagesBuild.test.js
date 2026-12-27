@@ -86,7 +86,9 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(breakHome, /id="event-interest"/);
     assert.match(breakHome, /mailto:questions@loptrlab\.com/);
     assert.match(breakHome, /https:\/\/bsky\.app\/profile\/loptrlab\.com/);
-    assert.match(breakHome, /Interest is not registration or attendance/);\n    assert.match(breakHome, /Play virtual DUET Classic now/);\n    assert.match(breakHome, /Interested in a real-world DUET event\?/);
+    assert.match(breakHome, /Interest is not registration or attendance/);
+    assert.match(breakHome, /Play virtual DUET Classic now/);
+    assert.match(breakHome, /Interested in a real-world DUET event\?/);
     assert.match(breakHome, /Skyway · Find your table/);
     assert.match(breakHome, /not yet a live demo, not a physical directions tool and not part of DUET/);
     assert.match(breakHome, /last-relay-mobile-prototyping\.html/);
@@ -144,7 +146,8 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(hostKit, /no raw reflections, private choices or personal histories belong on a public PDS/);
     assert.match(hostKit, /Hosted booking and independent-device multiplayer acceptance remain closed\/pending/);
     assert.doesNotMatch(hostKit, /<form\b|<script\b|<style\b|\sstyle\s*=/i);
-    assert.match(hostKit, /duet-classic-0\.1\.pdf/);\n    assert.doesNotMatch(hostKit, /skyway-demo|Skyway · Find your table/);
+    assert.match(hostKit, /duet-classic-0\.1\.pdf/);
+    assert.doesNotMatch(hostKit, /skyway-demo|Skyway · Find your table/);
     // Verify the packaged page-specific stylesheet paths, preserving intentional
     // distinct gameplay, editorial, and hub roles. The redirect and neutral
     // outside-support surface are intentionally separate from this theme check.
