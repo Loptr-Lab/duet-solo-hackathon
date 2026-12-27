@@ -127,6 +127,16 @@ test('Pages build serves DUET at the root and keeps Break under its own path', (
     assert.match(hostKit, /Hosted booking and independent-device multiplayer acceptance remain closed\/pending/);
     assert.doesNotMatch(hostKit, /<form\b|<script\b|<style\b|\sstyle\s*=/i);
     assert.match(hostKit, /duet-classic-0\.1\.pdf/);
+    // First Encounter keeps the pre-launch Skyway demo on the same host-kit page.
+    assert.match(hostKit, /id="skyway-demo"/);
+    for (const target of ['skyway-arrival','skyway-gallery','skyway-quiet','skyway-invite','skyway-space','skyway-table']) {
+        assert.equal([...hostKit.matchAll(new RegExp('id="' + target + '"', 'g'))].length, 1);
+        assert.match(hostKit, new RegExp('href="#' + target + '"'));
+    }
+    assert.match(hostKit, /not a directions tool or a physical route instruction/);
+    assert.match(hostKit, /Minneapolis Central Library is a candidate host, not a confirmed booking or partner/);
+    assert.match(hostKit, /AI and manual work are equally valid routes through Training/);
+
     // Verify the packaged page-specific stylesheet paths, preserving intentional
     // distinct gameplay, editorial, and hub roles. The redirect and neutral
     // outside-support surface are intentionally separate from this theme check.
