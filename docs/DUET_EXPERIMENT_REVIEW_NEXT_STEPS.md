@@ -4,6 +4,34 @@
 
 This tagline is retained as the project's signature line. Preserve the wording and capitalization unless the owner explicitly revises it.
 
+## Presentation and character guidance — December 29, 2026
+
+**Phuck Godfellow — the Great Knight (fictional house host).** This is an approved
+editorial role and visual treatment for the Break This Build hub, not a change
+to DUET's characters in play, experimental mechanics, knight movement, game
+state, rules, or canon. The signature line above is unchanged. PIXIE remains
+the separate, helpful gameplay coach; Phuck is a witty invitation to try a
+free experience or an optional challenge, never an automated decision-maker.
+
+The house banner takes its compact horizontal proportions and direct invitation
+from early-web banners, reinterpreted using the existing dark Break palette,
+lime accent, readable typography and one clearly labeled destination. Preserve
+the owner-approved character's stylized yellow face, black swept hair, signature
+broadcast headset, red leather jacket and amber glasses. His source artwork is
+an original, owner-approved AI-assisted cinematic homage maintained by
+[Mayhem On Air](https://loptrlab.com/mayhem/press.html#the-waldo-effect) and its
+[asset provenance record](https://github.com/Loptr-Lab/veiled-dominion-engine/blob/main/mayhem/assets/README.md).
+Use the same source composition; the hub publishes a reduced WebP derivative
+for performance. No franchise relationship, endorsement or paid placement is
+implied.
+
+The banner belongs beside community play, not the game board or mandatory
+learning. Text and the guest-play link remain usable without reading the image;
+preserve keyboard focus, visible disclosure, contrast, flexible text reflow,
+and a 48px minimum action target. No flashing, autoplay, tracker, forced
+interruption, fake browser controls, sign-in requirement or game overlay.
+
+
 ## Purpose
 
 Duet is an experiment, not a promise of a continuously hosted service. The original cloud trial ended. Local guest play is available: the December 23, 2026 public-browser check loaded the existing local two-player path, accepted e2e4 and passed the turn to Black. The separate hosted multiplayer demo has dated historical test results, but current hosted availability and end-to-end acceptance were not reverified in that local check. This review records what the experiment was intended to test, what evidence is available, what remains unknown, and what must be true before rebuilding.
