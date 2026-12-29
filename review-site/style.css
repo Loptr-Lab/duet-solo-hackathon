@@ -1368,3 +1368,47 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 :where(html.duet-press) .press-contact{padding-bottom:1rem}
 @media(max-width:55rem){:where(html.duet-press) .site-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:42rem){:where(html.duet-press) .press-hero,:where(html.duet-press) .press-facts,:where(html.duet-press) .press-media{grid-template-columns:minmax(0,1fr)}}
+
+/* First-party house intermission. Static, optional, hub only; no game overlay. */
+:where(html.duet-hub) .duet-house-ad{
+  display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr) auto;
+  gap:clamp(.65rem,1.5vw,1rem);align-items:center;
+  margin:1.25rem 0;padding:.6rem .8rem .6rem .6rem;max-width:100%;
+  border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;
+  background:linear-gradient(105deg,#252921 0%,var(--bg) 56%);
+}
+:where(html.duet-hub) .duet-house-ad-art{
+  display:block;width:100%;height:6rem;min-width:0;
+  object-fit:cover;object-position:38% 30%;border-radius:3px;
+}
+:where(html.duet-hub) .duet-house-ad-copy{min-width:0;overflow-wrap:anywhere}
+:where(html.duet-hub) .duet-house-ad-label{
+  margin:0 0 .15rem;font-size:1rem;font-weight:700;line-height:1.4;
+  color:var(--accent);letter-spacing:.045em;text-transform:uppercase;
+}
+:where(html.duet-hub) .duet-house-ad h3{
+  margin:0;font-size:clamp(1.25rem,2.6vw,1.55rem);line-height:1.25;
+  font-weight:700;color:var(--text);
+}
+:where(html.duet-hub) .duet-house-ad-credit{
+  margin:.35rem 0 0;font-size:1rem;line-height:1.4;color:var(--muted);
+}
+:where(html.duet-hub) .duet-house-ad-action{
+  display:inline-flex;min-width:48px;min-height:48px;max-width:100%;
+  align-items:center;justify-content:center;gap:.4rem;padding:.65rem .9rem;
+  border:1px solid var(--accent);border-radius:3px;
+  color:var(--bg);background:var(--accent);font-weight:700;text-decoration:none;
+  font-size:1.05rem;line-height:1.35;text-align:center;overflow-wrap:anywhere;
+}
+:where(html.duet-hub) .duet-house-ad-action:hover{text-decoration:underline}
+:where(html.duet-hub) .duet-house-ad-action:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+@media(max-width:650px){
+  :where(html.duet-hub) .duet-house-ad{grid-template-columns:minmax(0,5.5rem) minmax(0,1fr);padding:.65rem;gap:.65rem}
+  :where(html.duet-hub) .duet-house-ad-art{height:5.5rem;object-position:38% 30%}
+  :where(html.duet-hub) .duet-house-ad-action{grid-column:1/-1;justify-self:stretch}
+}
+@media(max-width:350px){
+  :where(html.duet-hub) .duet-house-ad{grid-template-columns:minmax(0,1fr)}
+  :where(html.duet-hub) .duet-house-ad-art{height:6rem;object-position:38% 27%}
+}
+@media print{:where(html.duet-hub) .duet-house-ad{display:none}}
