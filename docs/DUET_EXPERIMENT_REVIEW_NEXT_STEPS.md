@@ -133,3 +133,15 @@ Keep the public review page in this order:
 9. Related research (clearly separate projects)
 
 **Do not advertise unverified cloud features as working.** Update the status and evidence only after a dated verification.
+
+
+## Break review hub readability and image provenance (2026-12-29)
+
+The hub uses a scoped 1.25rem (20px at a 16px browser default) body baseline, 1.7 line height, left-aligned copy, up to 70-character reading measure for long blocks, shorter labeled test-case paragraphs, and whitespace between actions. The project cards retain their distinct statuses and existing links. The original Great Knight invitation is retained. These choices aim to reduce unnecessary visual effort; they do not establish a medical outcome, independent accessibility acceptance, or WCAG conformance.
+
+References: [WCAG 2.2 Visual Presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation) (AAA user-adjustable presentation), [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow) (AA 320 CSS px), [W3C cognitive accessibility whitespace pattern](https://www.w3.org/WAI/WCAG2/supplemental/patterns/o3p10-whitespace/). Browser checks should cover 320 CSS px, 200% default text size and keyboard navigation; physical iPad, VoiceOver and independent tester acceptance remain separate.
+
+- `review-site/assets/duet-queen-review.webp`: resized 720 × 900 WebP derivative of the repository’s original realm-queen artwork, [source asset](https://github.com/Loptr-Lab/duet-solo-hackathon/blob/38a4070f7d382ca71833177c6623055a1ff61d94/public/images/IMG_3383.png) already used in the Community Host Kit. Concept art, not gameplay.
+- `review-site/assets/first-movement-gameplay.webp`: 778 × 438 WebP crop of the procedural gameplay area in [First Movement touch-emulation evidence](https://github.com/ibloud/ren-rhapsody/blob/afdc41a592c3429cc2dbc4fb037629c5d40b8668/docs/evidence/first-movement-touch-emulation.png), no third-party artist imagery or recordings. The screenshot is browser-test evidence, not physical-device approval, official artist participation, or a Fortnite release.
+
+Both images are self-hosted, static, lazy-loaded, dimensioned and captioned; their alternatives convey the image purpose without requiring sight. The authoritative stylesheet remains `public/style.css`, synchronized with the existing two generated copies. No new stylesheet or autoplay media is introduced.

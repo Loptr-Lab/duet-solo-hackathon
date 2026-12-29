@@ -1412,3 +1412,33 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
   :where(html.duet-hub) .duet-house-ad-art{height:6rem;object-position:38% 27%}
 }
 @media print{:where(html.duet-hub) .duet-house-ad{display:none}}
+
+
+/* Break review hub: readable editorial copy, distinct from game HUD and host-kit pages. */
+:where(html.duet-hub) .break-reading{max-width:74rem;padding:clamp(1rem,3vw,2.5rem) clamp(.75rem,3vw,2rem) 140px;font-size:1.25rem;line-height:1.7;text-align:left;overflow-wrap:anywhere}
+:where(html.duet-hub) .break-reading h1{font-size:clamp(2rem,4.8vw,3rem);line-height:1.15;letter-spacing:normal;margin:0 0 .65em}
+:where(html.duet-hub) .break-reading h2{font-size:clamp(1.55rem,3vw,2rem);line-height:1.25;margin:0 0 .65em}
+:where(html.duet-hub) .break-reading h3{font-size:1.3rem;line-height:1.35;margin:1.4em 0 .45em}
+:where(html.duet-hub) .break-reading h4{font-size:1.15rem;line-height:1.4;margin:0 0 .4em}
+:where(html.duet-hub) .break-reading>p,:where(html.duet-hub) .break-reading .callout>p,:where(html.duet-hub) .break-reading .callout>ul,:where(html.duet-hub) .break-reading .callout>ol{max-inline-size:70ch;margin-block:.8em 1.2em}
+:where(html.duet-hub) .break-reading .lede{max-inline-size:70ch;font-size:1.25rem;line-height:1.7;color:var(--text)}
+:where(html.duet-hub) .break-reading .paths{grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));gap:1rem;margin:1.6rem 0}
+:where(html.duet-hub) .break-reading :is(.path,.callout){min-width:0;padding:clamp(.75rem,2.5vw,1.5rem);margin-block:1.5rem}
+:where(html.duet-hub) .break-reading .paths .path{margin-block:0}
+:where(html.duet-hub) .break-reading .path h2{font-size:clamp(1.55rem,3vw,2rem);line-height:1.25}
+:where(html.duet-hub) .break-reading .path p{margin-block:0 1.1em}
+:where(html.duet-hub) .break-reading .path .tag{font-size:.95rem;line-height:1.5;letter-spacing:.025em;text-transform:none}
+:where(html.duet-hub) .break-reading .action-links{gap:.55rem;margin-block:1.1rem 0}
+:where(html.duet-hub) .break-reading .action-links>p{flex-basis:100%;margin:.25em 0}
+:where(html.duet-hub) .break-reading small{font-size:1rem}
+:where(html.duet-hub) .break-reading .hub-project-art{min-width:0;margin:0 0 1.25rem;text-align:left}
+:where(html.duet-hub) .break-reading .hub-project-art img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#090b0d;border:1px solid var(--line);border-radius:8px}
+:where(html.duet-hub) .break-reading .hub-project-portrait img{object-position:center}
+:where(html.duet-hub) .break-reading figcaption{margin-top:.6em;color:var(--muted);font-size:1rem;line-height:1.55}
+:where(html.duet-hub) .break-reading .hub-test-cases{padding-inline-start:1.25em}
+:where(html.duet-hub) .break-reading .hub-test-cases li{margin-block:1.25em;padding-block:.3em 1em;border-bottom:1px solid var(--line)}
+:where(html.duet-hub) .break-reading .hub-test-cases li:last-child{border-bottom:0}
+:where(html.duet-hub) .break-reading .hub-test-cases li p{margin-block:.55em 1em}
+:where(html.duet-hub) .break-reading .hub-evidence-list li,:where(html.duet-hub) .break-reading .callout>ul>li,:where(html.duet-hub) .break-reading .callout>ol>li{margin-block:.7em}
+:where(html.duet-hub) .break-reading .duet-house-ad h3{margin:0;font-size:clamp(1.25rem,2.6vw,1.55rem)}
+@media(max-width:42rem){:where(html.duet-hub) .break-reading .action-links>a.action{flex-basis:100%;justify-content:flex-start}}
