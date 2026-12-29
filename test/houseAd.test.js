@@ -20,9 +20,9 @@ test('the Great Knight is an optional static house ad within the Break community
   assert.match(ad, /Phuck, the Great Knight · fictional host · AI-assisted artwork/);
   assert.match(ad, /href="https:\/\/duet\.loptrlab\.com\/">Play DUET free/);
   assert.equal([...ad.matchAll(/<a\b/g)].length, 1);
-  assert.match(ad, /src="\.\/assets\/phuck-anti-corporate\.png" width="1672" height="941" alt="[^"]+" loading="lazy" decoding="async"/);
+  assert.match(ad, /src="\.\/assets\/phuck-anti-corporate\.webp" width="640" height="360" alt="[^"]+" loading="lazy" decoding="async"/);
   assert.doesNotMatch(ad, /<script\b|<iframe\b|<form\b|<video\b|<audio\b|autoplay|\son\w+\s*=|\sstyle\s*=/i);
-  assert.ok(fs.existsSync(path.join(root, 'review-site/assets/phuck-anti-corporate.png')));
+  assert.ok(fs.statSync(path.join(root, 'review-site/assets/phuck-anti-corporate.webp')).size < 80_000, 'banner asset stays under 80 KB');
   assert.doesNotMatch(read('public/index.html'), /phuck-great-knight|duet-house-ad/);
   assert.match(read('docs/DUET_EXPERIMENT_REVIEW_NEXT_STEPS.md'), /You can lose the "King" Have a Great Knight and still win the game/);
 });
