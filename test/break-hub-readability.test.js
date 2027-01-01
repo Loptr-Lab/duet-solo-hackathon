@@ -36,6 +36,21 @@ test('Break provides a third independent arcade discovery route without merging 
   assert.match(section,/src="\.\/assets\/corridors-break-the-grid\.png" width="1200" height="760" alt="[^"]+" loading="lazy"/);
   assert.doesNotMatch(section,/<(?:script|iframe|form|video|audio)\b|\son\w+\s*=|\sstyle\s*=/i);
   assert.ok(readFileSync(resolve(__dirname,'../review-site/assets/corridors-break-the-grid.png')).length > 100);
-  assert.match(read('public/style.css'),/\.corridors-actions>a\.action\{[^}]*min-height:48px/);
+  assert.match(read('public/style.css'),/\.action-links>a\.action,\.hub-resource\)\{[^}]*min-height:48px/);
   assert.doesNotMatch(read('public/index.html'),/corridors-review|id="inpatient-corridors"/);
+});
+
+test('Break community, evidence and career reading groups use balanced responsive layouts',()=>{
+  const html=read('duet-review.html'), css=read('public/style.css');
+  for(const group of ['community-grid','community-resources','evidence-grid','career-grid']) assert.match(html,new RegExp('hub-reading-grid '+group));
+  assert.match(html,/hub-test-cases hub-reading-grid/);
+  const community=html.match(/<section class="callout" id="community-play"[\s\S]*?<\/section>/)[0];
+  assert.match(community,/duet-house-ad/);
+  assert.match(community,/Choose a way to play/);
+  assert.match(community,/Run a small social playtest/);
+  assert.equal([...community.matchAll(/class="hub-resource"/g)].length,4);
+  assert.match(css,/\.hub-reading-grid\{[^}]*display:grid[^}]*minmax\(min\(100%,max\(21rem,45%\)\),1fr\)/);
+  assert.match(css,/\.hub-resource\)\{[^}]*min-height:48px/);
+  assert.equal(css,read('site/style.css'));
+  assert.equal(css,read('review-site/style.css'));
 });
