@@ -1442,3 +1442,11 @@ html:where(.duet-hub){scroll-padding-bottom:110px}:where(html.duet-hub) main{pad
 :where(html.duet-hub) .break-reading .hub-evidence-list li,:where(html.duet-hub) .break-reading .callout>ul>li,:where(html.duet-hub) .break-reading .callout>ol>li{margin-block:.7em}
 :where(html.duet-hub) .break-reading .duet-house-ad h3{margin:0;font-size:clamp(1.25rem,2.6vw,1.55rem)}
 @media(max-width:42rem){:where(html.duet-hub) .break-reading .action-links>a.action{flex-basis:100%;justify-content:flex-start}}
+
+
+/* Independent Corridors discovery card on Break. No change to the gameplay or partner sites. */
+:where(html.duet-hub) .break-reading .corridors-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));align-items:start;gap:1.5rem;margin-block:1rem}
+:where(html.duet-hub) .break-reading .corridors-layout>*{min-width:0}
+:where(html.duet-hub) .break-reading .corridors-layout .hub-project-art img{aspect-ratio:auto;height:auto;object-fit:contain}
+:where(html.duet-hub) .break-reading .corridors-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.75rem;align-items:stretch;grid-auto-rows:1fr;margin-block:1.25rem}
+:where(html.duet-hub) .break-reading .corridors-actions>a.action{display:flex;justify-content:center;align-items:center;text-align:center;overflow-wrap:anywhere;min-height:48px;margin:0}

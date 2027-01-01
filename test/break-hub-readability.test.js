@@ -20,3 +20,22 @@ test('Break hub editorial readability and sourced project figures', () => {
   assert.match(html, /hub-test-cases/);
   assert.match(html, /duet-house-ad/);
 });
+
+test('Break provides a third independent arcade discovery route without merging game or artist accounts', () => {
+  const html = read('duet-review.html');
+  const section = html.match(/<section class="path corridors-review" id="inpatient-corridors"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section, 'Corridors card');
+  assert.equal([...html.matchAll(/id="inpatient-corridors"/g)].length,1);
+  assert.ok(html.indexOf(section) > html.indexOf('id="rhapsody-title"') && html.indexOf(section) < html.indexOf('id="hands-free-2027"'));
+  assert.match(section,/href="https:\/\/ceo\.loptrlab\.com\/inpatient-corridors-review\/">Explore Inpatient Corridors/);
+  assert.match(section,/href="https:\/\/ceo\.loptrlab\.com\/inpatient-corridors-review\/#support-rehearsal"/);
+  assert.match(section,/next-phase\/#release-world/);
+  assert.match(section,/ren-rhapsody\/journey\.html#island/);
+  assert.match(section,/not a physical cabinet, ball-physics game, or artist-approved design/);
+  assert.match(section,/No account, purchase, hands-free acceptance, shared saved state, or artist involvement is assumed/);
+  assert.match(section,/src="\.\/assets\/corridors-break-the-grid\.png" width="1200" height="760" alt="[^"]+" loading="lazy"/);
+  assert.doesNotMatch(section,/<(?:script|iframe|form|video|audio)\b|\son\w+\s*=|\sstyle\s*=/i);
+  assert.ok(readFileSync(resolve(__dirname,'../review-site/assets/corridors-break-the-grid.png')).length > 100);
+  assert.match(read('public/style.css'),/\.corridors-actions>a\.action\{[^}]*min-height:48px/);
+  assert.doesNotMatch(read('public/index.html'),/corridors-review|id="inpatient-corridors"/);
+});
