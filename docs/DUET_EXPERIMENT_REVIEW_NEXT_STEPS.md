@@ -4,6 +4,34 @@
 
 This tagline is retained as the project's signature line. Preserve the wording and capitalization unless the owner explicitly revises it.
 
+## Presentation and character guidance — December 29, 2026
+
+**Phuck Godfellow — the Great Knight (fictional house host).** This is an approved
+editorial role and visual treatment for the Break This Build hub, not a change
+to DUET's characters in play, experimental mechanics, knight movement, game
+state, rules, or canon. The signature line above is unchanged. PIXIE remains
+the separate, helpful gameplay coach; Phuck is a witty invitation to try a
+free experience or an optional challenge, never an automated decision-maker.
+
+The house banner takes its compact horizontal proportions and direct invitation
+from early-web banners, reinterpreted using the existing dark Break palette,
+lime accent, readable typography and one clearly labeled destination. Preserve
+the owner-approved character's stylized yellow face, black swept hair, signature
+broadcast headset, red leather jacket and amber glasses. His source artwork is
+an original, owner-approved AI-assisted cinematic homage maintained by
+[Mayhem On Air](https://loptrlab.com/mayhem/press.html#the-waldo-effect) and its
+[asset provenance record](https://github.com/Loptr-Lab/veiled-dominion-engine/blob/main/mayhem/assets/README.md).
+Use the same source composition; the hub publishes a reduced WebP derivative
+for performance. No franchise relationship, endorsement or paid placement is
+implied.
+
+The banner belongs beside community play, not the game board or mandatory
+learning. Text and the guest-play link remain usable without reading the image;
+preserve keyboard focus, visible disclosure, contrast, flexible text reflow,
+and a 48px minimum action target. No flashing, autoplay, tracker, forced
+interruption, fake browser controls, sign-in requirement or game overlay.
+
+
 ## Purpose
 
 Duet is an experiment, not a promise of a continuously hosted service. The original cloud trial ended. Local guest play is available: the December 23, 2026 public-browser check loaded the existing local two-player path, accepted e2e4 and passed the turn to Black. The separate hosted multiplayer demo has dated historical test results, but current hosted availability and end-to-end acceptance were not reverified in that local check. This review records what the experiment was intended to test, what evidence is available, what remains unknown, and what must be true before rebuilding.
@@ -105,3 +133,15 @@ Keep the public review page in this order:
 9. Related research (clearly separate projects)
 
 **Do not advertise unverified cloud features as working.** Update the status and evidence only after a dated verification.
+
+
+## Break review hub readability and image provenance (2026-12-29)
+
+The hub uses a scoped 1.25rem (20px at a 16px browser default) body baseline, 1.7 line height, left-aligned copy, up to 70-character reading measure for long blocks, shorter labeled test-case paragraphs, and whitespace between actions. The project cards retain their distinct statuses and existing links. The original Great Knight invitation is retained. These choices aim to reduce unnecessary visual effort; they do not establish a medical outcome, independent accessibility acceptance, or WCAG conformance.
+
+References: [WCAG 2.2 Visual Presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation) (AAA user-adjustable presentation), [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow) (AA 320 CSS px), [W3C cognitive accessibility whitespace pattern](https://www.w3.org/WAI/WCAG2/supplemental/patterns/o3p10-whitespace/). Browser checks should cover 320 CSS px, 200% default text size and keyboard navigation; physical iPad, VoiceOver and independent tester acceptance remain separate.
+
+- `review-site/assets/duet-queen-review.webp`: resized 720 × 900 WebP derivative of the repository’s original realm-queen artwork, [source asset](https://github.com/Loptr-Lab/duet-solo-hackathon/blob/38a4070f7d382ca71833177c6623055a1ff61d94/public/images/IMG_3383.png) already used in the Community Host Kit. Concept art, not gameplay.
+- `review-site/assets/first-movement-gameplay.webp`: 778 × 438 WebP crop of the procedural gameplay area in [First Movement touch-emulation evidence](https://github.com/ibloud/ren-rhapsody/blob/afdc41a592c3429cc2dbc4fb037629c5d40b8668/docs/evidence/first-movement-touch-emulation.png), no third-party artist imagery or recordings. The screenshot is browser-test evidence, not physical-device approval, official artist participation, or a Fortnite release.
+
+Both images are self-hosted, static, lazy-loaded, dimensioned and captioned; their alternatives convey the image purpose without requiring sight. The authoritative stylesheet remains `public/style.css`, synchronized with the existing two generated copies. No new stylesheet or autoplay media is introduced.
